@@ -11,11 +11,17 @@ export interface SeasonObjective {
   status: 'active' | 'complete' | 'missed' | 'unrecorded';
 }
 
+export const WINTER_TARGET = '平均体况（BCS）≥ 2.5，存栏羊单位 ≥ 起点的 50%，现金 > 0';
+
+export function winterMissionStatus(state: RunState): SeasonObjective['status'] {
+  return seasonObjectives(state).find(objective => objective.season === 'winter')!.status;
+}
+
 const SEASONS: { season: Season; start: number; end: number; title: string; description: string; target: string }[] = [
   { season: 'spring', start: 1, end: 3, title: '春季 · 建立轮牧', description: '尝试不同放牧小区，控制春季草场透支。', target: '使用至少 2 个放牧区；平均退化 ≤ 0.30' },
   { season: 'summer', start: 4, end: 6, title: '夏季 · 留出恢复时间', description: '给草场连续休息的机会，保留后续经营余量。', target: '至少 1 区连续休牧 2 周；平均退化 ≤ 0.40' },
   { season: 'autumn', start: 7, end: 9, title: '秋季 · 准备越冬储备', description: '保留两周干草，并为下一周维护准备现金。', target: '干草 ≥ 当前畜群 2 周需草；现金 ≥ 下一周维护费' },
-  { season: 'winter', start: 10, end: 13, title: '冬季 · 保住健康与经营', description: '维持体况，保留存栏，并保持现金为正。', target: '平均 BCS ≥ 2.5；存栏羊单位 ≥ 起点 50%；现金 > 0' },
+  { season: 'winter', start: 10, end: 13, title: '冬季 · 保住健康与经营', description: '维持体况，保留存栏，并保持现金为正。', target: WINTER_TARGET },
 ];
 
 /** Closed seasons read their real settlement; live state cannot rewrite a result. */

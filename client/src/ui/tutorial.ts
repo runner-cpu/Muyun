@@ -1,11 +1,12 @@
 import { TutorialWeek } from '../core/TutorialWeek';
+import { budgetKg } from '../sim/nutrition';
 import { actionStatus } from '../sim/rules';
 import { ui } from './instance';
 import { completeTutorial } from './tutorialPreferences';
 import { escapeHtml, yuan } from './panels/shared';
 
 // Display whole kg without promoting binary tails such as 462.00000000000006.
-const kg = (value: number): string => `${Math.ceil(Math.max(0, value - 1e-6)).toLocaleString('zh-CN')} kg`;
+const kg = (value: number): string => `${Math.ceil(budgetKg(value)).toLocaleString('zh-CN')} kg`;
 
 function figures(need: number, available: number, gap: number): string {
   return `<dl class="tutorial-figures"><div><dt>本周需草</dt><dd>${kg(need)}</dd></div><div><dt>实际可用草</dt><dd>${kg(available)}</dd></div><div class="${gap > 0 ? 'danger-text' : ''}"><dt>饲草缺口</dt><dd>${kg(gap)}</dd></div></dl>`;

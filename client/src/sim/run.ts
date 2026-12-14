@@ -3,6 +3,7 @@ import { WEEKS_PER_RUN, seasonForWeek } from './calendar';
 import {
   buyHay,
   hayPricePerKg,
+  LABOUR_WEEKLY,
   sellAnimals,
   techCost,
 } from './economy';
@@ -27,9 +28,6 @@ const STARTING_HAY_KG = 2200;
 const STARTING_LABOUR = 2;
 const STARTING_REPUTATION = 50;
 const ACTIONS_PER_WEEK = 3;
-const HIRE_COST = 3000;
-const VET_BASE_COST = 200;
-const VET_PER_HEAD = 50;
 
 export interface RunOptions {
   /** Multiplies the starting herd so experiments can vary stocking rate. */
@@ -71,7 +69,8 @@ export function weekEvent(state: RunState): EventCard | null {
 }
 
 export function applyAction(state: RunState, action: Action): RunState {
-  if (actionStatus(state, action).reason) return state;
+  const status = actionStatus(state, action);
+  if (status.reason) return state;
   const next: RunState = { ...state, actionsLeft: state.actionsLeft - 1, log: [...state.log] };
 
   switch (action.kind) {
@@ -106,8 +105,7 @@ export function applyAction(state: RunState, action: Action): RunState {
     case 'vet': {
       const sick = next.animals.filter((a) => a.alive && a.health === 'sick').length;
       if (sick === 0) return state;
-      const cost = VET_BASE_COST + VET_PER_HEAD * sick;
-      if (next.money < cost) return state;
+      const { cost } = status;
       next.money -= cost;
       next.animals = next.animals.map((a) => (a.alive && a.health === 'sick' ? { ...a, health: 'healthy' } : a));
       note(next, `兽医处理 ${sick} 头，花费 ${cost} 元`, 'good');
@@ -165,10 +163,9 @@ export function applyAction(state: RunState, action: Action): RunState {
       break;
     }
     case 'hire': {
-      if (next.money < HIRE_COST) return state;
-      next.money -= HIRE_COST;
+      next.money -= status.cost;
       next.labor += 1;
-      note(next, `雇了一名帮工，下周行动上限 ${actionLimit(next)} 点；每周增加 260 元人工费`, 'info');
+      note(next, `雇了一名帮工，下周行动上限 ${actionLimit(next)} 点；每周增加 ${LABOUR_WEEKLY} 元人工费`, 'info');
       break;
     }
   }

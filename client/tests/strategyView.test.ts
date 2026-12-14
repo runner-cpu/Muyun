@@ -57,6 +57,18 @@ describe('周策略实验的可解释界面', () => {
     expect(isPlanningProfile('constructor')).toBe(false);
   });
 
+  it('只有现金不够时提示周费风险，不声称还缺零公斤', () => {
+    const state = { ...createWinterChallenge(), actionsLeft: 0, money: 200 };
+    const plan = compareWeekPlans(state).plans[0];
+    expect(plan.safe).toBe(false);
+    expect(plan.feedGapKg).toBe(0);
+    expect(plan.explanation).not.toContain('缺草 0');
+    const markup = experimentPlanMarkup(state, plan);
+    expect(markup).toContain('饲草已齐');
+    expect(markup).toContain('现金将耗尽');
+    expect(markup).not.toContain('仍缺草 0');
+  });
+
   it('小于一公斤的真实风险保持可见，小变化归零后不显示负零', () => {
     const state = createWinterChallenge();
     const experiment = compareWeekPlans(state);

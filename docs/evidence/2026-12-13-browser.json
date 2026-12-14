@@ -1,0 +1,696 @@
+{
+  "snapshotDate": "2026-12-13",
+  "browser": "156.0.8078.4",
+  "test": {
+    "unit": {
+      "command": "npm test -- --reporter=dot",
+      "testFiles": 58,
+      "tests": 421,
+      "status": "passed"
+    },
+    "build": {
+      "status": "passed",
+      "assets": {
+        "mainJs": "1,419.48 kB",
+        "mainJsGzip": "407.66 kB",
+        "css": "60.37 kB",
+        "worker": "38.97 kB",
+        "tutorial": "6.06 kB"
+      },
+      "command": "npm run build"
+    },
+    "productionSmoke": {
+      "command": "npm run test:browser",
+      "status": "passed",
+      "checks": 5,
+      "errors": 0,
+      "invitationContrast": {
+        "light": [
+          10.37,
+          7.34
+        ],
+        "dark": [
+          10.37,
+          7.34
+        ]
+      },
+      "groups": [
+        "教学直达、空存档槽和四档标题尺寸",
+        "快捷键、输入、售价确认、取消、焦点恢复与 Esc 后立即按 3 进入集市",
+        "只读逐周趋势、键盘时点切换",
+        "四周挑战、三偏好试算下载、补草报价、三策略对照、分享与双存档",
+        "默认挑战配对实验与两份真实 JSON 下载"
+      ],
+      "engines": [
+        {
+          "name": "chromium",
+          "version": "156.0.8078.4",
+          "command": "npm run test:browser",
+          "checksPassed": 5,
+          "status": "passed",
+          "weekExperiment": "client/reports/browser/week-experiment.json",
+          "weekRecalculation": "passed",
+          "matchedWinterExports": 2,
+          "clipboard": "read, write and fallback"
+        },
+        {
+          "name": "firefox",
+          "version": "157.0",
+          "command": "npm run test:browser -- firefox",
+          "checksPassed": 5,
+          "status": "passed",
+          "weekExperiment": "client/reports/browser/firefox/week-experiment.json",
+          "weekRecalculation": "passed",
+          "matchedWinterExports": 2,
+          "clipboard": "fallback only"
+        },
+        {
+          "name": "webkit",
+          "version": "27.2",
+          "command": "npm run test:browser -- webkit",
+          "checksPassed": 5,
+          "status": "passed",
+          "weekExperiment": "client/reports/browser/webkit/week-experiment.json",
+          "weekRecalculation": "passed",
+          "matchedWinterExports": 2,
+          "clipboard": "fallback only"
+        }
+      ],
+      "regression": "WebKit 27.2 focused the hidden modal after Escape and missed the immediate market shortcut. Reproduced before the fix. Passed after releasing focus on close."
+    },
+    "developmentQuality": {
+      "script": "tools/browser-quality-check.mjs",
+      "status": "passed",
+      "checks": 13,
+      "passed": [
+        "market preserves custom amount, species, page and return focus",
+        "week Worker completes without changing the actual run",
+        "strategy restores the same experiment and selected preference after reserves",
+        "changing actual state invalidates the cached experiment",
+        "week calculation cancels, can retry, and cannot render into another modal",
+        "overview shows the actual action and opens confirmation without settling",
+        "result comparison cancels and retries in a real Worker",
+        "closing results during work leaves the next panel intact",
+        "HUD and modal fit 1280x720 light",
+        "HUD and modal fit 1280x720 dark",
+        "HUD and modal fit 844x390 light",
+        "HUD and modal fit 844x390 dark",
+        "required-asset failure keeps save bytes and retry restores the title"
+      ],
+      "errors": []
+    },
+    "coverage": [
+      "教学周、教学邀请、双存档和 hash 入口",
+      "集市自定义补草、费用预览、逐头出售确认与焦点恢复",
+      "四周越冬挑战、真实结算、Worker 试算、策略对照和分享回退",
+      "逐周现金/草场现存草量/存栏趋势、键盘时点切换和只读复盘",
+      "1280x720、844x390、667x375 横屏模拟，以及 390x844 竖屏面板命中",
+      "浅色/深色教学邀请对比度和必要素材失败恢复",
+      "固定冬季挑战只相差一次配种的两局，实际下载并经 replayRun 重放验证"
+    ],
+    "limitations": "Automated desktop tests on Windows. Chromium also covers emulated landscape touch. The Firefox and WebKit checks cover desktop smoke flows and clipboard fallback only. No physical iOS/Android, Safari, screen reader, low-end hardware, browser chrome resize, real notched screen or classroom measurements.",
+    "productionLearningLayer": {
+      "script": "tools/learning-layer-check.mjs",
+      "status": "passed",
+      "checks": 17,
+      "passed": [
+        "first full run has a nonblocking one-time invitation; tutorial replacement cancels without changing save bytes",
+        "first full run has a nonblocking one-time invitation; tutorial replacement confirms and restarts an operable ranch",
+        "1280x720 cold title → tutorial → full run preserves isolated saves",
+        "1280x720 overview pressure and reserve round trip",
+        "1280x720 touch action → settle → matching historical attribution → return",
+        "1280x720 three persona cards, keyboard semantics and Worker result do not mutate the run",
+        "1280x720 modal blocks background movement and long scroll retains fixed title",
+        "844x390 cold title → tutorial → full run preserves isolated saves",
+        "844x390 overview pressure and reserve round trip",
+        "844x390 touch action → settle → matching historical attribution → return",
+        "844x390 three persona cards, keyboard semantics and Worker result do not mutate the run",
+        "844x390 modal blocks background movement and long scroll retains fixed title",
+        "667x375 cold title → tutorial → full run preserves isolated saves",
+        "667x375 overview pressure and reserve round trip",
+        "667x375 touch action → settle → matching historical attribution → return",
+        "667x375 three persona cards, keyboard semantics and Worker result do not mutate the run",
+        "667x375 modal blocks background movement and long scroll retains fixed title"
+      ],
+      "errors": [],
+      "failedResources": [],
+      "consoleWarnings": [],
+      "browserGraphicsWarnings": []
+    },
+    "weekVerification": {
+      "current": "beam-profile-v3",
+      "currentFile": "client/reports/browser/week-experiment.json",
+      "legacy": "beam-profile-v2",
+      "legacyFile": "client/tests/fixtures/beam-v2-blizzard.json",
+      "command": "npm run sim:verify-week -- <path>",
+      "status": "passed",
+      "notes": "三个桌面引擎分别从生产预览下载当前实验单，均已按 v3 复算。历史文件来自旧规划器可复算的低现金合成输入。"
+    },
+    "evidenceVerification": {
+      "command": "npm run sim:verify-evidence",
+      "status": "passed",
+      "strategyRuns": 180,
+      "timingRuns": 150,
+      "browserDownloads": 2,
+      "isolatedMismatchChecks": {
+        "expectedExitCode": 1,
+        "detected": 8,
+        "restoredExitCode": 0,
+        "fields": [
+          "benchmark.money",
+          "winter-timing.hayKg",
+          "winter-control.json unexpected field",
+          "goalSeeds",
+          "pairedExample.birthsDelta",
+          "sensitivityStudy.results missing arm",
+          "fixedDefaultChallenge.money",
+          "method.maxDepth"
+        ]
+      }
+    }
+  },
+  "performance": {
+    "method": "Windows desktop, local preview, Chromium 156.0.8078.4. Four rounds, alternating the first build each round. Five isolated contexts per build per round, HTTP cache disabled, 1280×720, no CPU/network throttling. Time samples in ms rounded to 0.1 before pooling. Medians use all 20 observations per build, averaging the two central observations. titleObservedMs includes Playwright visibility observation latency.",
+    "rounds": [
+      {
+        "round": 1,
+        "order": [
+          "baseline",
+          "current"
+        ],
+        "baseline": {
+          "checkedAt": "2026-12-13T15:15:28.383Z",
+          "titleObservedMsMedian": 887.8
+        },
+        "current": {
+          "checkedAt": "2026-12-13T15:15:32.176Z",
+          "titleObservedMsMedian": 519.5
+        }
+      },
+      {
+        "round": 2,
+        "order": [
+          "current",
+          "baseline"
+        ],
+        "current": {
+          "checkedAt": "2026-12-13T15:21:14.037Z",
+          "titleObservedMsMedian": 254.7
+        },
+        "baseline": {
+          "checkedAt": "2026-12-13T15:21:17.519Z",
+          "titleObservedMsMedian": 544.2
+        }
+      },
+      {
+        "round": 3,
+        "order": [
+          "baseline",
+          "current"
+        ],
+        "baseline": {
+          "checkedAt": "2026-12-13T15:21:20.889Z",
+          "titleObservedMsMedian": 529.9
+        },
+        "current": {
+          "checkedAt": "2026-12-13T15:21:22.953Z",
+          "titleObservedMsMedian": 261.5
+        }
+      },
+      {
+        "round": 4,
+        "order": [
+          "current",
+          "baseline"
+        ],
+        "current": {
+          "checkedAt": "2026-12-13T15:21:25.004Z",
+          "titleObservedMsMedian": 261.9
+        },
+        "baseline": {
+          "checkedAt": "2026-12-13T15:21:29.607Z",
+          "titleObservedMsMedian": 515.5
+        }
+      }
+    ],
+    "samples": {
+      "baseline": [
+        {
+          "round": 1,
+          "titleObservedMs": 1298.2,
+          "domContentLoadedMs": 783.1,
+          "loadEventMs": 848.1,
+          "scriptTransferBytes": 404997,
+          "scriptDecodedBytes": 1410068,
+          "resourceTransferBytes": 1689435,
+          "workersBeforeUserCalculation": 0
+        },
+        {
+          "round": 1,
+          "titleObservedMs": 811.7,
+          "domContentLoadedMs": 368.1,
+          "loadEventMs": 407.3,
+          "scriptTransferBytes": 404997,
+          "scriptDecodedBytes": 1410068,
+          "resourceTransferBytes": 1689435,
+          "workersBeforeUserCalculation": 0
+        },
+        {
+          "round": 1,
+          "titleObservedMs": 861.7,
+          "domContentLoadedMs": 392.3,
+          "loadEventMs": 437.2,
+          "scriptTransferBytes": 404997,
+          "scriptDecodedBytes": 1410068,
+          "resourceTransferBytes": 1689435,
+          "workersBeforeUserCalculation": 0
+        },
+        {
+          "round": 1,
+          "titleObservedMs": 936.8,
+          "domContentLoadedMs": 409.4,
+          "loadEventMs": 452.5,
+          "scriptTransferBytes": 404997,
+          "scriptDecodedBytes": 1410068,
+          "resourceTransferBytes": 1689435,
+          "workersBeforeUserCalculation": 0
+        },
+        {
+          "round": 1,
+          "titleObservedMs": 887.8,
+          "domContentLoadedMs": 361.9,
+          "loadEventMs": 404.9,
+          "scriptTransferBytes": 404997,
+          "scriptDecodedBytes": 1410068,
+          "resourceTransferBytes": 1689435,
+          "workersBeforeUserCalculation": 0
+        },
+        {
+          "round": 2,
+          "titleObservedMs": 574.3,
+          "domContentLoadedMs": 207.8,
+          "loadEventMs": 248.8,
+          "scriptTransferBytes": 404997,
+          "scriptDecodedBytes": 1410068,
+          "resourceTransferBytes": 1689435,
+          "workersBeforeUserCalculation": 0
+        },
+        {
+          "round": 2,
+          "titleObservedMs": 559,
+          "domContentLoadedMs": 175.6,
+          "loadEventMs": 207.6,
+          "scriptTransferBytes": 404997,
+          "scriptDecodedBytes": 1410068,
+          "resourceTransferBytes": 1689435,
+          "workersBeforeUserCalculation": 0
+        },
+        {
+          "round": 2,
+          "titleObservedMs": 542.9,
+          "domContentLoadedMs": 166.7,
+          "loadEventMs": 195.9,
+          "scriptTransferBytes": 404997,
+          "scriptDecodedBytes": 1410068,
+          "resourceTransferBytes": 1689435,
+          "workersBeforeUserCalculation": 0
+        },
+        {
+          "round": 2,
+          "titleObservedMs": 522.5,
+          "domContentLoadedMs": 153.8,
+          "loadEventMs": 179.7,
+          "scriptTransferBytes": 404997,
+          "scriptDecodedBytes": 1410068,
+          "resourceTransferBytes": 1689435,
+          "workersBeforeUserCalculation": 0
+        },
+        {
+          "round": 2,
+          "titleObservedMs": 544.2,
+          "domContentLoadedMs": 167.5,
+          "loadEventMs": 193.3,
+          "scriptTransferBytes": 404997,
+          "scriptDecodedBytes": 1410068,
+          "resourceTransferBytes": 1689435,
+          "workersBeforeUserCalculation": 0
+        },
+        {
+          "round": 3,
+          "titleObservedMs": 586.4,
+          "domContentLoadedMs": 201,
+          "loadEventMs": 244,
+          "scriptTransferBytes": 404997,
+          "scriptDecodedBytes": 1410068,
+          "resourceTransferBytes": 1689435,
+          "workersBeforeUserCalculation": 0
+        },
+        {
+          "round": 3,
+          "titleObservedMs": 529.9,
+          "domContentLoadedMs": 156.2,
+          "loadEventMs": 180,
+          "scriptTransferBytes": 404997,
+          "scriptDecodedBytes": 1410068,
+          "resourceTransferBytes": 1689435,
+          "workersBeforeUserCalculation": 0
+        },
+        {
+          "round": 3,
+          "titleObservedMs": 503.7,
+          "domContentLoadedMs": 150.4,
+          "loadEventMs": 174.6,
+          "scriptTransferBytes": 404997,
+          "scriptDecodedBytes": 1410068,
+          "resourceTransferBytes": 1689435,
+          "workersBeforeUserCalculation": 0
+        },
+        {
+          "round": 3,
+          "titleObservedMs": 529.9,
+          "domContentLoadedMs": 154,
+          "loadEventMs": 178.5,
+          "scriptTransferBytes": 404997,
+          "scriptDecodedBytes": 1410068,
+          "resourceTransferBytes": 1689435,
+          "workersBeforeUserCalculation": 0
+        },
+        {
+          "round": 3,
+          "titleObservedMs": 523.6,
+          "domContentLoadedMs": 148.6,
+          "loadEventMs": 172.6,
+          "scriptTransferBytes": 404997,
+          "scriptDecodedBytes": 1410068,
+          "resourceTransferBytes": 1689435,
+          "workersBeforeUserCalculation": 0
+        },
+        {
+          "round": 4,
+          "titleObservedMs": 593,
+          "domContentLoadedMs": 215.4,
+          "loadEventMs": 259.4,
+          "scriptTransferBytes": 404997,
+          "scriptDecodedBytes": 1410068,
+          "resourceTransferBytes": 1689435,
+          "workersBeforeUserCalculation": 0
+        },
+        {
+          "round": 4,
+          "titleObservedMs": 528.1,
+          "domContentLoadedMs": 161.6,
+          "loadEventMs": 187.5,
+          "scriptTransferBytes": 404997,
+          "scriptDecodedBytes": 1410068,
+          "resourceTransferBytes": 1689435,
+          "workersBeforeUserCalculation": 0
+        },
+        {
+          "round": 4,
+          "titleObservedMs": 511.3,
+          "domContentLoadedMs": 163,
+          "loadEventMs": 189.9,
+          "scriptTransferBytes": 404997,
+          "scriptDecodedBytes": 1410068,
+          "resourceTransferBytes": 1689435,
+          "workersBeforeUserCalculation": 0
+        },
+        {
+          "round": 4,
+          "titleObservedMs": 507.6,
+          "domContentLoadedMs": 149.7,
+          "loadEventMs": 175.1,
+          "scriptTransferBytes": 404997,
+          "scriptDecodedBytes": 1410068,
+          "resourceTransferBytes": 1689435,
+          "workersBeforeUserCalculation": 0
+        },
+        {
+          "round": 4,
+          "titleObservedMs": 515.5,
+          "domContentLoadedMs": 153.4,
+          "loadEventMs": 177.4,
+          "scriptTransferBytes": 404997,
+          "scriptDecodedBytes": 1410068,
+          "resourceTransferBytes": 1689435,
+          "workersBeforeUserCalculation": 0
+        }
+      ],
+      "current": [
+        {
+          "round": 1,
+          "titleObservedMs": 426.9,
+          "domContentLoadedMs": 242.7,
+          "loadEventMs": 293.1,
+          "scriptTransferBytes": 407955,
+          "scriptDecodedBytes": 1419482,
+          "resourceTransferBytes": 1498904,
+          "workersBeforeUserCalculation": 0
+        },
+        {
+          "round": 1,
+          "titleObservedMs": 556,
+          "domContentLoadedMs": 342.4,
+          "loadEventMs": 385.7,
+          "scriptTransferBytes": 407955,
+          "scriptDecodedBytes": 1419482,
+          "resourceTransferBytes": 1498904,
+          "workersBeforeUserCalculation": 0
+        },
+        {
+          "round": 1,
+          "titleObservedMs": 529.7,
+          "domContentLoadedMs": 355.6,
+          "loadEventMs": 386.8,
+          "scriptTransferBytes": 407955,
+          "scriptDecodedBytes": 1419482,
+          "resourceTransferBytes": 1498904,
+          "workersBeforeUserCalculation": 0
+        },
+        {
+          "round": 1,
+          "titleObservedMs": 463,
+          "domContentLoadedMs": 297.5,
+          "loadEventMs": 333.5,
+          "scriptTransferBytes": 407955,
+          "scriptDecodedBytes": 1419482,
+          "resourceTransferBytes": 1498904,
+          "workersBeforeUserCalculation": 0
+        },
+        {
+          "round": 1,
+          "titleObservedMs": 519.5,
+          "domContentLoadedMs": 346.2,
+          "loadEventMs": 386.3,
+          "scriptTransferBytes": 407955,
+          "scriptDecodedBytes": 1419482,
+          "resourceTransferBytes": 1498904,
+          "workersBeforeUserCalculation": 0
+        },
+        {
+          "round": 2,
+          "titleObservedMs": 410.7,
+          "domContentLoadedMs": 295.1,
+          "loadEventMs": 339.1,
+          "scriptTransferBytes": 407955,
+          "scriptDecodedBytes": 1419482,
+          "resourceTransferBytes": 1498904,
+          "workersBeforeUserCalculation": 0
+        },
+        {
+          "round": 2,
+          "titleObservedMs": 303.3,
+          "domContentLoadedMs": 172.4,
+          "loadEventMs": 200,
+          "scriptTransferBytes": 407955,
+          "scriptDecodedBytes": 1419482,
+          "resourceTransferBytes": 1498904,
+          "workersBeforeUserCalculation": 0
+        },
+        {
+          "round": 2,
+          "titleObservedMs": 235.5,
+          "domContentLoadedMs": 152,
+          "loadEventMs": 175.5,
+          "scriptTransferBytes": 407955,
+          "scriptDecodedBytes": 1419482,
+          "resourceTransferBytes": 1498904,
+          "workersBeforeUserCalculation": 0
+        },
+        {
+          "round": 2,
+          "titleObservedMs": 254.7,
+          "domContentLoadedMs": 154.7,
+          "loadEventMs": 181.2,
+          "scriptTransferBytes": 407955,
+          "scriptDecodedBytes": 1419482,
+          "resourceTransferBytes": 1498904,
+          "workersBeforeUserCalculation": 0
+        },
+        {
+          "round": 2,
+          "titleObservedMs": 237.7,
+          "domContentLoadedMs": 154.5,
+          "loadEventMs": 178.1,
+          "scriptTransferBytes": 407955,
+          "scriptDecodedBytes": 1419482,
+          "resourceTransferBytes": 1498904,
+          "workersBeforeUserCalculation": 0
+        },
+        {
+          "round": 3,
+          "titleObservedMs": 305.7,
+          "domContentLoadedMs": 201.1,
+          "loadEventMs": 239.8,
+          "scriptTransferBytes": 407955,
+          "scriptDecodedBytes": 1419482,
+          "resourceTransferBytes": 1498904,
+          "workersBeforeUserCalculation": 0
+        },
+        {
+          "round": 3,
+          "titleObservedMs": 261.5,
+          "domContentLoadedMs": 154.1,
+          "loadEventMs": 183.4,
+          "scriptTransferBytes": 407955,
+          "scriptDecodedBytes": 1419482,
+          "resourceTransferBytes": 1498904,
+          "workersBeforeUserCalculation": 0
+        },
+        {
+          "round": 3,
+          "titleObservedMs": 245.7,
+          "domContentLoadedMs": 153,
+          "loadEventMs": 178.8,
+          "scriptTransferBytes": 407955,
+          "scriptDecodedBytes": 1419482,
+          "resourceTransferBytes": 1498904,
+          "workersBeforeUserCalculation": 0
+        },
+        {
+          "round": 3,
+          "titleObservedMs": 250.4,
+          "domContentLoadedMs": 154.7,
+          "loadEventMs": 178.5,
+          "scriptTransferBytes": 407955,
+          "scriptDecodedBytes": 1419482,
+          "resourceTransferBytes": 1498904,
+          "workersBeforeUserCalculation": 0
+        },
+        {
+          "round": 3,
+          "titleObservedMs": 284.2,
+          "domContentLoadedMs": 152.9,
+          "loadEventMs": 177.3,
+          "scriptTransferBytes": 407955,
+          "scriptDecodedBytes": 1419482,
+          "resourceTransferBytes": 1498904,
+          "workersBeforeUserCalculation": 0
+        },
+        {
+          "round": 4,
+          "titleObservedMs": 308,
+          "domContentLoadedMs": 202.4,
+          "loadEventMs": 242.2,
+          "scriptTransferBytes": 407955,
+          "scriptDecodedBytes": 1419482,
+          "resourceTransferBytes": 1498904,
+          "workersBeforeUserCalculation": 0
+        },
+        {
+          "round": 4,
+          "titleObservedMs": 233.7,
+          "domContentLoadedMs": 149.1,
+          "loadEventMs": 174.8,
+          "scriptTransferBytes": 407955,
+          "scriptDecodedBytes": 1419482,
+          "resourceTransferBytes": 1498904,
+          "workersBeforeUserCalculation": 0
+        },
+        {
+          "round": 4,
+          "titleObservedMs": 251.9,
+          "domContentLoadedMs": 156.2,
+          "loadEventMs": 186.1,
+          "scriptTransferBytes": 407955,
+          "scriptDecodedBytes": 1419482,
+          "resourceTransferBytes": 1498904,
+          "workersBeforeUserCalculation": 0
+        },
+        {
+          "round": 4,
+          "titleObservedMs": 261.9,
+          "domContentLoadedMs": 161.8,
+          "loadEventMs": 189.2,
+          "scriptTransferBytes": 407955,
+          "scriptDecodedBytes": 1419482,
+          "resourceTransferBytes": 1498904,
+          "workersBeforeUserCalculation": 0
+        },
+        {
+          "round": 4,
+          "titleObservedMs": 293.4,
+          "domContentLoadedMs": 158.3,
+          "loadEventMs": 187.9,
+          "scriptTransferBytes": 407955,
+          "scriptDecodedBytes": 1419482,
+          "resourceTransferBytes": 1498904,
+          "workersBeforeUserCalculation": 0
+        }
+      ]
+    },
+    "baseline": {
+      "revision": "d17c925",
+      "titleObservedMs": 543.55,
+      "domContentLoadedMs": 167.1,
+      "loadEventMs": 194.6,
+      "scriptTransferBytes": 404997,
+      "scriptDecodedBytes": 1410068,
+      "resourceTransferBytes": 1689435
+    },
+    "current": {
+      "titleObservedMs": 288.8,
+      "domContentLoadedMs": 160.05,
+      "loadEventMs": 188.55,
+      "scriptTransferBytes": 407955,
+      "scriptDecodedBytes": 1419482,
+      "resourceTransferBytes": 1498904
+    },
+    "change": {
+      "titleObservedMsPercent": -46.9,
+      "resourceTransferBytesPercent": -11.3,
+      "scriptTransferBytesPercent": 0.7,
+      "loadEventMsPercent": -3.1,
+      "domContentLoadedMsPercent": -4.2
+    },
+    "interpretation": "四轮均保留。第一轮两个版本都较慢，各轮标题可见中位数均有改善。整页 load 事件的变化方向随轮次变化。数据限于本机，尚无低端设备或真人体验测量。",
+    "assets": [
+      "index-CxMRa_Qk.js",
+      "index-30txa0R7.js"
+    ]
+  },
+  "artifacts": [
+    "docs/evidence/both-saves-667.png",
+    "docs/evidence/comparison.png",
+    "docs/evidence/history-1280.png",
+    "docs/evidence/history-390.png",
+    "docs/evidence/market-portrait.png",
+    "docs/evidence/market.png",
+    "docs/evidence/result.png",
+    "docs/evidence/title-1280.png",
+    "docs/evidence/title-667.png",
+    "docs/evidence/winter-goal.png",
+    "docs/evidence/firefox-market-portrait.png",
+    "docs/evidence/webkit-history-390.png",
+    "docs/evidence/webkit-both-saves-667.png"
+  ],
+  "sourceFiles": [
+    "client/scripts/browser-smoke.mjs",
+    "client/scripts/verify-evidence.mjs",
+    "client/tests/winterEvidence.test.ts",
+    "tools/browser-quality-check.mjs",
+    "tools/learning-layer-check.mjs",
+    "docs/evidence/winter-breed.json",
+    "docs/evidence/winter-control.json"
+  ]
+}

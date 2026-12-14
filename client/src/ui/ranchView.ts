@@ -1,6 +1,5 @@
-import { weeklyCosts } from '../sim/economy';
+import { feedBudget } from '../sim/feedBudget';
 import { findCard } from '../sim/events';
-import { feedRequirementKg } from '../sim/nutrition';
 import { averageDegradation } from '../sim/pasture';
 import type { EventCard, RunState, Weather } from '../sim/types';
 
@@ -11,13 +10,10 @@ const WEATHER_LABELS: Record<Weather, string> = {
 /** Read-only UI projection. Feed quantities use the same units and formula as endWeek. */
 export function ranchSnapshot(run: RunState) {
   const herd = run.animals.filter((animal) => animal.alive);
-  const feedNeedKg = feedRequirementKg(herd);
-  const feedRequiredHayKg = Math.max(0, feedNeedKg - run.grazedKg);
-  const feedGapKg = Math.max(0, feedRequiredHayKg - run.hayKg);
-  const hayAfterFeedingKg = Math.round(run.hayKg - Math.min(run.hayKg, feedRequiredHayKg));
+  const { feedNeedKg, feedRequiredHayKg, feedGapKg, fixedCost: weeklyCost } = feedBudget(run);
+  const hayAfterFeedingKg = Math.round(run.hayKg - Math.min(run.hayKg, Math.max(0, feedNeedKg - run.grazedKg)));
   const sickCount = herd.filter((animal) => animal.health === 'sick').length;
   const averageBcs = herd.length ? herd.reduce((total, animal) => total + animal.bcs, 0) / herd.length : 0;
-  const weeklyCost = weeklyCosts(run.labor, { ...run.tech, collared: herd.filter(animal => animal.collar).length });
   const cashAfterCosts = Math.max(0, run.money - weeklyCost);
   const cashAtRisk = run.money <= weeklyCost;
   const degradation = averageDegradation(run.pasture);
@@ -46,7 +42,7 @@ export function ranchSnapshot(run: RunState) {
     hint = '可以继续整理草场，并结算余下周次。';
   }
   if (run.ended) {
-    headline = '十三周的牧场生活结束了';
+    headline = run.scenario === 'winter-challenge-v1' ? '四周越冬挑战结束了' : '十三周的牧场生活结束了';
     hint = '查看结算，回顾这次经营的得失。';
   }
 

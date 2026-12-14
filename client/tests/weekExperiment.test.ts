@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { assessRun } from '../src/sim/assessment';
 import {
@@ -31,7 +32,7 @@ function shortExport(): Record<string, any> {
 }
 
 describe('profiled weekly planner', () => {
-  it('publishes frozen weights and retains representative balanced decisions under the v2 budget', () => {
+  it('publishes frozen weights and retains representative balanced decisions under the fixed search budget', () => {
     expect(PLAN_PROFILES.balanced.weights).toEqual({ feed: 45, ecology: 20, health: 20, value: 15 });
     expect(PLAN_PROFILES.ecology.weights).toEqual({ feed: 45, ecology: 35, health: 15, value: 5 });
     expect(PLAN_PROFILES.assets.weights).toEqual({ feed: 45, ecology: 10, health: 15, value: 30 });
@@ -171,6 +172,37 @@ describe('current-state weekly experiment', () => {
 });
 
 describe('independent reproducible experiment export', () => {
+  const v2Blizzard = readFileSync(new URL('./fixtures/beam-v2-blizzard.json', import.meta.url), 'utf8');
+  it('复算 v2 暴雪档案和 v3 整元报价时各用对应版本，拒绝换标签', () => {
+    const raw = v2Blizzard;
+    const old = JSON.parse(raw);
+    const result = verifyWeekExperiment(raw);
+    expect(result.valid).toBe(true);
+    expect(result.experiment!.plans[0].actions).toEqual([{ kind: 'buy-hay', kg: 3 }]);
+    const current = compareWeekPlans(old.input);
+    expect(current.plannerVersion).toBe('beam-profile-v3');
+    for (const plan of current.plans) {
+      expect(plan.actions).toEqual([{ kind: 'buy-hay', kg: 4 }]);
+      expect(plan.metrics.money).toBe(1);
+      expect(plan.steps[0].cost).toBe(19);
+    }
+    const latest = exportWeekExperiment(old.input, current);
+    expect(verifyWeekExperiment(latest).valid).toBe(true);
+    expect(verifyWeekExperiment(raw.replaceAll('beam-profile-v2', 'beam-profile-v3')).valid).toBe(false);
+    expect(() => exportWeekExperiment(old.input, result.experiment!)).toThrow('版本');
+  });
+
+  it('无法兼顾现金和饲草时保留周费与正现金，提示仍有缺口', () => {
+    const fixture = JSON.parse(v2Blizzard);
+    const state = { ...fixture.input, labor: 2, money: 570 };
+    for (const plan of compareWeekPlans(state).plans) {
+      expect(plan.safe).toBe(false);
+      expect(plan.actions).toEqual([{ kind: 'buy-hay', kg: 4 }]);
+      expect(plan.metrics.money).toBe(1);
+      expect(plan.feedGapKg).toBeGreaterThan(96);
+    }
+  });
+
   it('round-trips current input, manifests and actual hypothetical outcomes without real run history', () => {
     const state = freeze(createWinterChallenge());
     const before = JSON.stringify(state);

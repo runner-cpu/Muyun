@@ -28,10 +28,10 @@ export function renderHud(): void {
   setText('hud-herd', String(snapshot.aliveCount));
   setText('hint-text', snapshot.hint);
   setText('hud-feed-need', number(snapshot.feedRequiredHayKg));
-  setText('hud-feed-status', snapshot.feedGapKg > 0 ? `还缺 ${number(snapshot.feedGapKg)} kg，建议先放牧或补草` : '现有储备足够本周饲喂');
+  setText('hud-feed-status', snapshot.feedGapKg > 0 ? `库存还缺 ${number(snapshot.feedGapKg)} kg` : `喂养后预计剩余 ${number(snapshot.hayAfterFeedingKg)} kg`);
   document.getElementById('hud-feed-status')?.classList.toggle('bad', snapshot.feedGapKg > 0);
   const alert = weeklyAlert(gameState.run);
-  setText('hud-alert-compact', gameState.ended ? '已结束' : snapshot.feedGapKg > 0
+  setText('hud-alert-compact', gameState.ended ? '已结束' : !snapshot.aliveCount ? '暂无存栏' : snapshot.feedGapKg > 0
     ? `缺草 ${number(snapshot.feedGapKg)} kg` : snapshot.cashAtRisk ? '现金将耗尽'
     : snapshot.sickCount > 0 ? `${snapshot.sickCount} 头患病` : '草料已齐');
   const note = document.getElementById('hud-note');

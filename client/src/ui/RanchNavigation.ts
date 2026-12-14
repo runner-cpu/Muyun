@@ -32,8 +32,11 @@ export function bindRanchNavigation(): () => void {
   document.getElementById('btn-onboarding')?.addEventListener('click', () => help(openOnboarding), options);
   document.getElementById('btn-hud-settings')?.addEventListener('click', () => help(() => ui.openSettings()), options);
   window.addEventListener('keydown', (event) => {
-    if (ui.isBlocking() || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
-    if ((event.target as HTMLElement)?.closest('input, textarea, select, button, summary, [contenteditable="true"]')) return;
+    if (ui.isBlocking() || event.defaultPrevented || event.isComposing || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+    // Closing a panel returns focus to the corresponding HUD summary. Number
+    // shortcuts still belong to the ranch there, but never to a text editor.
+    if (event.target instanceof HTMLElement && (event.target.isContentEditable
+      || event.target.closest('input, textarea, select, [role="textbox"]'))) return;
     const panel = ['herd', 'pasture', 'market', 'tech'][Number(event.key) - 1];
     if (panel) { event.preventDefault(); PANELS[panel](); }
   }, options);

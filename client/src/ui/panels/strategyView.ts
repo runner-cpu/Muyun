@@ -69,7 +69,7 @@ export function experimentPlanMarkup(state: RunState, plan: ExperimentPlan): str
   return `<section class="experiment-plan ${plan.safe ? '' : 'experiment-plan-risk'}" aria-label="${escapeHtml(profile.label)}方案明细">
     <div class="decision-section-title"><h3>${escapeHtml(profile.label)} · ${plan.actions.length} 个行动</h3><span class="status-label">${plan.safe ? '确定性条件满足' : '请先核对剩余风险'}</span></div>
     <p>${escapeHtml(profile.description)}</p>
-    ${plan.safe ? '' : `<p class="danger-text">仍缺草 ${feedGap(plan.feedGapKg)}，结算后现金 ${yuan(plan.metrics.money)}。当前搜索未找到同时满足足草与正现金的方案。</p>`}
+    ${plan.safe ? '' : `<p class="danger-text">${plan.feedGapKg <= 1e-6 ? '饲草已齐' : `仍缺草 ${feedGap(plan.feedGapKg)}`}，${plan.metrics.money > 0 ? `结算后现金 ${yuan(plan.metrics.money)}` : '扣除周费后现金将耗尽'}。当前搜索未找到同时满足足草与正现金的方案。</p>`}
     ${plan.sameActionsAs ? `<p class="modal-note">行动与${escapeHtml(PLAN_PROFILES[plan.sameActionsAs].label)}一致；下方按当前偏好解释评分。</p>` : ''}
     <dl class="decision-facts"><div><dt>行动现金支出</dt><dd>${yuan(spending)}</dd></div><div><dt>行动出售收入</dt><dd>${yuan(income)}</dd></div><div><dt>使用 / 可用行动点</dt><dd>${plan.actions.length} / ${state.actionsLeft}</dd></div><div><dt>本周饲草覆盖</dt><dd>${percent(plan.feedCoverage)}</dd></div></dl>
     ${retainedMargin === null ? '' : `<p class="${retainedMargin < 0 ? 'danger-text' : 'modal-note'}">局末保留目标 ≥ ${number(retainedFloor!)} 羊单位，固定参考本局记录起点；本方案结算后 ${number(plan.metrics.sheepUnits)}，${retainedMargin >= 0 ? `距离下限余 ${number(retainedMargin)}` : `低于下限 ${number(-retainedMargin)}`} 羊单位。本周足草且现金为正，也可能无法达到局末最高成果。</p>`}
@@ -77,7 +77,7 @@ export function experimentPlanMarkup(state: RunState, plan: ExperimentPlan): str
     <p class="modal-note">以上仅为参考。请记下动作顺序、草场和耳标，在经营面板亲自执行；每次改变安排后，可按新状态重新试算。</p>
     <details class="experiment-score"><summary>为什么选择它：查看这组权重的分项贡献</summary>
       <div class="decision-table-wrap" role="region" aria-label="当前偏好的评分贡献" tabindex="0"><table class="data-table"><caption>仅解释当前偏好，不与其他权重的总分排名</caption><thead><tr><th scope="col">分项</th><th scope="col">归一化值</th><th scope="col">权重</th><th scope="col">贡献</th></tr></thead><tbody>${components.map(([key, label]) => `<tr><th scope="row">${label}</th><td>${percent(plan.components[key].value)}</td><td>${plan.components[key].weight}</td><td>${plan.components[key].points.toFixed(2)}</td></tr>`).join('')}</tbody><tfoot><tr><th scope="row" colspan="3">本偏好目标分</th><td>${plan.score.toFixed(2)}</td></tr></tfoot></table></div>
-      <p class="modal-note">先比较“足草且结算现金为正”，再在组内按本偏好目标分、较短行动序列和固定顺序选择。分项四舍五入后可能与总和有尾差。</p>
+      <p class="modal-note">优先足草且结算后现金为正的方案。两项无法兼顾时优先保留正现金。同等条件下依次比较本偏好目标分、行动数和固定顺序。分项四舍五入后可能与总和有尾差。</p>
       <p class="modal-note">本周搜索不优化整局使命，也不估算长期经营收益。净资产把干草按固定冬季价格计值，低价购草可能提升账面估值；库存较多、目标分较高不代表长期经营更好。</p>
     </details>
   </section>`;

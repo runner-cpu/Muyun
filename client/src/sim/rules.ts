@@ -1,4 +1,4 @@
-import { hayPricePerKg, techCost } from './economy';
+import { hayPricePerKg, HIRE_COST, techCost, vetCost } from './economy';
 import { findCard } from './events';
 import { isBreedingEligible } from './reproduction';
 import type { Action, EventCard, EventChoice, PastureCell, RunState } from './types';
@@ -41,7 +41,7 @@ export function actionStatus(state: RunState, action: Action): ActionStatus {
       break;
     case 'vet': {
       const sick = herd.filter(a => a.health === 'sick').length;
-      cost = 200 + 50 * sick;
+      cost = vetCost(sick);
       if (!sick) reason = '目前没有需要治疗的患病牲畜。';
       break;
     }
@@ -53,7 +53,7 @@ export function actionStatus(state: RunState, action: Action): ActionStatus {
       if (!Number.isFinite(action.kg) || action.kg <= 0) reason = '请选择有效的购草数量。';
       break;
     case 'hire':
-      cost = 3000;
+      cost = HIRE_COST;
       if (state.labor >= 4) reason = '行动上限已达到每周 5 点，无需继续雇工。';
       break;
     case 'tech':

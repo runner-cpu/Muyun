@@ -1,6 +1,6 @@
 import { createRun, applyAction } from '../sim/run';
 import { ensureTracking } from '../sim/history';
-import { feedRequirementKg } from '../sim/nutrition';
+import { budgetKg, feedRequirementKg } from '../sim/nutrition';
 import { actionStatus } from '../sim/rules';
 import { settleDeterministic } from '../sim/settlement';
 import type { Action, RunState } from '../sim/types';
@@ -68,7 +68,7 @@ export class TutorialWeek {
     const availableKg = this.run.grazedKg + this.run.hayKg;
     // Remove floating-point dust only in this display-derived gap (kg).
     // Feeding itself still receives the exact, original RunState values.
-    const gapKg = Math.max(0, Math.round((needKg - availableKg) * 1e6) / 1e6);
+    const gapKg = budgetKg(needKg - availableKg);
     const boughtKg = (this.run.tracking?.pending ?? []).reduce((sum, decision) =>
       sum + (decision.kind === 'action' && decision.action.kind === 'buy-hay' ? decision.action.kg : 0), 0);
     return {

@@ -1,5 +1,6 @@
 import { gameState } from '../../core/GameState';
-import { assessRun } from '../../sim/assessment';
+import { goalScore } from '../goalScore';
+import { assessRun, GOAL } from '../../sim/assessment';
 import { reserveBudget } from '../../sim/reserves';
 import type { RunState } from '../../sim/types';
 import { ui } from '../instance';
@@ -20,13 +21,13 @@ export function reserveMarkup(state: RunState): string {
   const budget = reserveBudget(state);
   const assessment = assessRun(state);
   const baseline = state.tracking ? assessment.baseline : null;
-  const retainedFloor = baseline ? baseline.sheepUnits * .5 : null;
+  const retainedFloor = baseline ? baseline.sheepUnits * GOAL.retainedShare : null;
   const seasonEnd = { spring: 3, summer: 6, autumn: 9, winter: 13 }[state.season];
   const checks: Array<[string, string, string, boolean]> = [
-    ['经营分', assessment.economy.toFixed(1), '≥ 40', assessment.economy >= 40],
-    ['生态分', assessment.ecology.toFixed(1), '≥ 60', assessment.ecology >= 60],
-    ['健康分', assessment.health.toFixed(1), '≥ 70', assessment.health >= 70],
-    ['保留羊单位', assessment.metrics.sheepUnits.toFixed(1), `≥ ${retainedFloor?.toFixed(1) ?? '—'}`, assessment.retainedShare >= .5],
+    ['经营分', goalScore('economy', assessment.economy, 1), `≥ ${GOAL.economy}`, assessment.economy >= GOAL.economy],
+    ['生态分', goalScore('ecology', assessment.ecology, 1), `≥ ${GOAL.ecology}`, assessment.ecology >= GOAL.ecology],
+    ['健康分', goalScore('health', assessment.health, 1), `≥ ${GOAL.health}`, assessment.health >= GOAL.health],
+    ['保留羊单位', assessment.metrics.sheepUnits.toFixed(1), `≥ ${retainedFloor?.toFixed(1) ?? '—'}`, assessment.retainedShare >= GOAL.retainedShare],
     ['现金', yuan(state.money), '> ¥0', state.money > 0],
   ];
   return `<section class="reserve-section" aria-labelledby="reserve-heading">

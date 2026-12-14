@@ -1,6 +1,8 @@
 import { captureMetrics } from './history';
 import type { RunMetrics, RunState } from './types';
 
+export const GOAL = { economy: 40, ecology: 60, health: 70, retainedShare: 0.5 } as const;
+
 export interface Assessment {
   metrics: RunMetrics;
   baseline: RunMetrics;
@@ -38,8 +40,8 @@ export function assessRun(state: RunState): Assessment {
       + 0.3 * survival) * 100
     : 0;
   const overall = (economy + ecology + health) / 3;
-  const eligible = economy >= 40 && ecology >= 60 && health >= 70
-    && retainedShare >= 0.5 && metrics.money > 0;
+  const eligible = economy >= GOAL.economy && ecology >= GOAL.ecology && health >= GOAL.health
+    && retainedShare >= GOAL.retainedShare && metrics.money > 0;
 
   return { metrics, baseline, economy, ecology, health, overall, eligible, retainedShare, knownDeaths, births };
 }

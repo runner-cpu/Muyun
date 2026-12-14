@@ -1,4 +1,4 @@
-import { animalPrice, hayPricePerKg, weeklyCosts } from './economy';
+import { animalPrice, currentWeeklyCosts, hayPricePerKg } from './economy';
 import { feedRequirementKg } from './nutrition';
 import { averageDegradation, sheepUnitEquivalent, totalBiomassKg } from './pasture';
 import { SIM_VERSION } from './types';
@@ -18,7 +18,7 @@ export function captureMetrics(state: RunState): RunMetrics {
     sold: state.animals.filter(a => a.exitReason === 'sold').length,
     population: state.animals.length,
     weeklyFeedKg: feedRequirementKg(herd),
-    weeklyCost: weeklyCosts(state.labor, { ...state.tech, collared: herd.filter(a => a.collar).length }),
+    weeklyCost: currentWeeklyCosts(state),
   };
 }
 

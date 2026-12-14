@@ -159,8 +159,8 @@ describe('policy comparison and recorded replay', () => {
     expect(comparison.available).toBe(true);
     expect(comparison.fromWeek).toBe(12);
     expect(comparison.provenance).toBe('continued');
-    expect(comparison.rows.map(row => row.id)).toEqual(['player', 'greedy', 'search']);
-    expect(comparison.notes.join('')).toContain('两种自动策略');
+    expect(comparison.rows.map(row => row.id)).toEqual(['player', 'greedy', 'search', 'rotation-rule-v1']);
+    expect(comparison.notes.join('')).toContain('三种自动策略');
     expect(comparison.notes.join('')).toContain('玩家保留真实选择');
     for (const row of comparison.rows) expect(row.assessment.baseline).toEqual(origin.tracking!.baseline);
     for (const row of comparison.rows) {

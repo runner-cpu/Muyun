@@ -1,5 +1,5 @@
 import { assessRun } from './assessment';
-import { hayPricePerKg, weeklyCosts } from './economy';
+import { feedBudget } from './feedBudget';
 import { captureMetrics, ensureTracking } from './history';
 import { feedRequirementKg } from './nutrition';
 import { sheepUnitEquivalent } from './pasture';
@@ -14,7 +14,9 @@ export const MAX_CANDIDATES = 16;
 /** One root expansion, then at most 24 expanded nodes on each later layer. */
 export const MAX_EXPANDED_NODES = MAX_CANDIDATES * (1 + SEARCH_WIDTH * (SEARCH_DEPTH - 1));
 
-export const PLANNER_VERSION = 'beam-profile-v2';
+export const PLANNER_VERSION = 'beam-profile-v3';
+export const LEGACY_PLANNER_VERSION = 'beam-profile-v2';
+export type PlannerVersion = typeof PLANNER_VERSION | typeof LEGACY_PLANNER_VERSION;
 export type PlanningProfile = 'balanced' | 'ecology' | 'assets';
 export interface PlanWeights { readonly feed: number; readonly ecology: number; readonly health: number; readonly value: number }
 export interface PlanProfile { readonly id: PlanningProfile; readonly label: string; readonly description: string; readonly weights: PlanWeights }
@@ -52,7 +54,7 @@ interface Node {
 }
 
 /** Current visible resources only: no future weather, event or disease sampling. */
-export function planWeek(state: RunState, profile: PlanningProfile = 'balanced'): PlanResult {
+export function planWeek(state: RunState, profile: PlanningProfile = 'balanced', version: PlannerVersion = PLANNER_VERSION): PlanResult {
   const started = performance.now();
   if (state.ended || !state.tech.scanned) {
     const reason = state.ended ? '本局已经结束，不能再试算本周行动。' : '开通草场监测后可运行参考方案；开通需现金和一个行动点。';
@@ -72,6 +74,9 @@ export function planWeek(state: RunState, profile: PlanningProfile = 'balanced')
   const usedCells = new Set<string>();
   for (const cell of state.pasture) if (pastureUse(state, cell) !== 'resting') usedCells.add(cell.id);
 
+  // A full ration can exhaust all the money needed for upkeep. Among plans
+  // that cannot satisfy both conditions, favour keeping cash positive.
+  const rank = (a: Node, b: Node) => compareNodes(a, b, version);
   const root = makeNode(trial, [], usedCells, profile);
   let best = root;
   let beam = [root];
@@ -81,7 +86,7 @@ export function planWeek(state: RunState, profile: PlanningProfile = 'balanced')
   for (let layer = 0; layer < depth && beam.length; layer += 1) {
     const nextLayer: Node[] = [];
     for (const node of beam) {
-      for (const action of candidates(node.state, node.usedCells, minimumUnits)) {
+      for (const action of candidates(node.state, node.usedCells, minimumUnits, version)) {
         const next = applyAction(node.state, action);
         if (next === node.state || sheepUnits(next) + 1e-9 < minimumUnits) continue;
         expanded += 1;
@@ -89,20 +94,22 @@ export function planWeek(state: RunState, profile: PlanningProfile = 'balanced')
         if (action.kind === 'graze' || action.kind === 'cut-hay') nextUsed.add(action.cellId);
         const child = makeNode(next, [...node.actions, action], nextUsed, profile);
         nextLayer.push(child);
-        if (compareNodes(child, best) < 0) best = child;
+        if (rank(child, best) < 0) best = child;
       }
     }
-    nextLayer.sort(compareNodes);
+    nextLayer.sort(rank);
     beam = nextLayer.slice(0, SEARCH_WIDTH);
   }
 
   const weights = PLAN_PROFILES[profile].weights;
+  const gap = version === LEGACY_PLANNER_VERSION ? Math.ceil(best.result.feedGapKg) : feedBudget(best.state).gapKg;
+  const feedNote = version === PLANNER_VERSION && gap === 0 ? '饲草已齐' : `仍缺草 ${gap} kg`;
   const formula = `${weights.feed}F + ${weights.ecology}E + ${weights.health}H + ${weights.value}V`;
   return {
     ...best.result, expanded, elapsedMs: performance.now() - started,
     explanation: best.result.safe
       ? `参考方案覆盖本周饲草，确定性结算后现金 ${Math.round(best.result.metrics.money)} 元；可提前停止，不必用完行动。评分按 ${formula}，保留试算起点至少一半羊单位。未计未来天气、事件与疫病，有限搜索不保证最优。`
-      : `当前搜索未找到同时足草且结算现金大于零的方案；本方案仍缺草 ${Math.ceil(best.result.feedGapKg)} kg，确定性结算后现金 ${Math.round(best.result.metrics.money)} 元。保留试算起点至少一半羊单位；未计未来天气、事件与疫病，有限搜索不保证最优。`,
+      : `当前搜索未找到同时足草且结算现金大于零的方案；本方案${feedNote}，确定性结算后现金 ${Math.round(best.result.metrics.money)} 元。保留试算起点至少一半羊单位；未计未来天气、事件与疫病，有限搜索不保证最优。`,
   };
 }
 
@@ -133,31 +140,28 @@ function scoreComponents(weights: PlanWeights, feed: number, ecology: number, he
 }
 
 /** At most 8 pasture + 5 hay + treatment + vaccination + one sale. */
-function candidates(state: RunState, usedCells: Set<string>, minimumUnits: number): Action[] {
+function candidates(state: RunState, usedCells: Set<string>, minimumUnits: number, version: PlannerVersion): Action[] {
   const actions: Action[] = [];
   for (const cell of state.pasture.slice(0, 4)) {
     if (usedCells.has(cell.id)) continue;
     actions.push({ kind: 'graze', cellId: cell.id }, { kind: 'cut-hay', cellId: cell.id });
   }
-  const feed = feedAvailability(state);
+  const order = feedBudget(state);
+  const legacy = version === LEGACY_PLANNER_VERSION;
+  // Reproduce v2's raw gap and unrounded unit-price division only for archived
+  // experiments. New plans share the market's whole-kg and whole-yuan rules.
+  const gap = legacy ? feedAvailability(state).feedGapKg : order.feedGapKg;
   const hayCandidates = new Set([
-    roundHay(feed.feedGapKg),
-    roundHay(feed.feedGapKg + feed.feedNeedKg / 2),
-    roundHay(feed.feedGapKg + feed.feedNeedKg),
+    roundHay(gap),
+    roundHay(gap + order.feedNeedKg / 2),
+    roundHay(gap + order.feedNeedKg),
   ]);
-  if (feed.feedGapKg > 1e-6) {
-    // Whole-kg top-ups can be affordable when a 100-kg purchase exhausts cash.
-    const exactTopUp = Math.ceil(feed.feedGapKg);
-    hayCandidates.add(exactTopUp);
-    const maintenance = weeklyCosts(state.labor, {
-      ...state.tech, collared: state.animals.filter(animal => animal.alive && animal.collar).length,
-    });
-    const price = hayPricePerKg(state.season, state.weather === 'blizzard');
-    const hayBudget = Math.max(0, Math.floor(state.money - maintenance - 1));
-    const affordable = Math.floor(hayBudget / price);
-    // If a full top-up is impossible, keep a bounded partial-feed alternative
-    // that still reserves this week's maintenance and at least one cash unit.
-    if (affordable > 0 && affordable < exactTopUp) hayCandidates.add(affordable);
+  if (gap > 1e-6) {
+    hayCandidates.add(Math.ceil(gap));
+    const affordable = legacy
+      ? Math.floor(Math.max(0, Math.floor(state.money - order.fixedCost - 1)) / order.price)
+      : order.safeKg;
+    if (affordable > 0 && affordable < Math.ceil(gap)) hayCandidates.add(affordable);
   }
   for (const kg of hayCandidates) actions.push({ kind: 'buy-hay', kg });
   actions.push({ kind: 'vet' }, { kind: 'tech', tech: 'vaccine' });
@@ -169,8 +173,9 @@ function candidates(state: RunState, usedCells: Set<string>, minimumUnits: numbe
   return actions.filter(action => actionStatus(state, action).reason === null).slice(0, MAX_CANDIDATES);
 }
 
-function compareNodes(a: Node, b: Node): number {
+function compareNodes(a: Node, b: Node, version: PlannerVersion): number {
   return Number(b.result.safe) - Number(a.result.safe)
+    || (version === PLANNER_VERSION ? Number(b.result.metrics.money > 0) - Number(a.result.metrics.money > 0) : 0)
     || b.result.score - a.result.score
     || a.actions.length - b.actions.length
     || a.key.localeCompare(b.key);

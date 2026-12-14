@@ -1,0 +1,44 @@
+name: Check Muyun
+
+on: pull_request
+
+permissions:
+  contents: read
+
+jobs:
+  client:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - run: npm run test:browser
+      - run: npm run sim:verify-week -- reports/browser/week-experiment.json
+      - run: npm run test:browser -- firefox
+      - run: npm run sim:verify-week -- reports/browser/firefox/week-experiment.json
+      - run: npm run test:browser -- webkit
+      - run: npm run sim:verify-week -- reports/browser/webkit/week-experiment.json
+      - run: npm run sim:verify-week -- tests/fixtures/beam-v2-blizzard.json
+      - run: npm run sim:strategies
+      - run: npm run sim:winter-timing
+      - run: npm run sim:verify-evidence
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: test-results
+          path: |
+            client/reports/browser
+            client/reports/strategy-benchmark*-v3.json
+            client/reports/winter-timing.csv
+          if-no-files-found: ignore

@@ -8,7 +8,7 @@ import { pathToFileURL } from 'node:url';
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE
   ? pathToFileURL(process.env.PLAYWRIGHT_MODULE).href : 'playwright');
 const base = process.env.MUYUN_TEST_URL ?? 'http://localhost:5188/';
-const out = resolve('output/review/2026-11-01-browser');
+const out = resolve(process.env.MUYUN_CHECK_OUTPUT ?? 'output/review/2026-11-01-browser');
 await mkdir(out, { recursive: true });
 const browser = await chromium.launch({ headless: true });
 const results = [];
@@ -105,7 +105,7 @@ try {
     const before = await snapshot();
     await page.locator('#result-compare').click();
     await page.waitForSelector('#comparison-title');
-    assert.equal(await page.locator('.decision-comparison-table tbody tr').count(), 3);
+    assert.equal(await page.locator('.decision-comparison-table tbody tr').count(), 4);
     assert.equal(await snapshot(), before);
     await page.screenshot({ path: `${out}/comparison-desktop.png` });
   });

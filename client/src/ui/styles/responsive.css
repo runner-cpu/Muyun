@@ -41,8 +41,8 @@
   .title-card h1 { font-size: 72px; margin-bottom: 6px; }
   .title-tagline { font-size: 20px; margin-bottom: 16px; }
   .title-copy { margin-bottom: 20px; font-size: 12px; line-height: 1.7; }
-  .title-actions .pixel-btn { min-height: 44px; padding: 9px 20px; font-size: 12px; }
-  .save-status { font-size: 10px; margin-top: 10px; }
+  .title-actions .pixel-btn { min-height: 44px; min-width: 144px; padding: 9px 16px; font-size: 12px; }
+  .save-status { font-size: 12px; }
   .modal-card { max-height: 92dvh; padding: 20px 24px; }
   .modal-head { margin-bottom: 14px; padding-bottom: 12px; }
   .modal-head h2 { font-size: 24px; }
@@ -65,25 +65,39 @@
   .panel-toolbar { flex-wrap: wrap; gap: 8px; }
   .data-table th, .data-table td { padding: 8px; }
 }
+@media (max-height: 620px) {
+  .title-footer { display: none; }
+  #title-screen { padding-block: 64px 20px; }
+  .title-copy { margin-bottom: 12px; }
+}
 @media (max-height: 430px) {
-  #title-screen { padding-top: 64px; padding-bottom: 40px; }
+  #title-screen { padding-block: 56px 12px; }
   .title-card h1 { font-size: 60px; }
   .title-tagline { font-size: 18px; margin-bottom: 10px; }
-  .title-copy { font-size: 11px; margin-bottom: 14px; }
+  .title-copy { display: none; }
   .title-topbar { top: 8px; }
-  .title-footer { bottom: 10px; font-size: 9px; }
-  .title-actions .pixel-btn { min-height: 38px; padding: 7px 18px; }
-  .save-status:not(.save-warning) { display: none; }
+  #btn-tutorial { margin-top: 2px; font-size: 13px; }
+  .title-actions .pixel-btn { padding: 7px 14px; }
+  .challenge-actions { margin-top: 8px; }
 }
 @media (orientation: portrait) and (max-width: 900px) {
   #app[data-playing='true'] #rotate-hint { display: flex; }
-  #title-screen { padding: 100px 28px 80px; background-position: 62% center; }
+  #app[data-playing='true'] #modal-root:not(.hidden) ~ #rotate-hint { display: none; }
+  #title-screen { padding: 80px 6vw 64px; background-position: 62% center; background-image: linear-gradient(90deg, rgb(12 34 27 / 87%), rgb(12 34 27 / 55%) 85%), url('/assets/art/plateau-title.webp'); }
   .title-card { width: 100%; }
   .title-card h1 { font-size: 84px; }
   .title-tagline { margin-bottom: 24px; }
-  .title-actions { flex-wrap: wrap; }
+  .title-actions .pixel-btn { min-width: min(144px, 42vw); padding-inline: 8px; }
   .title-footer span:last-child { display: none; }
   .modal-card { max-height: 90dvh; }
   .overview-ledger, .guide-controls, .cell-grid { grid-template-columns: 1fr; }
   .modal-actions { justify-content: flex-start; }
+}
+
+@media (max-width: 480px) {
+  .title-topbar { left: 6vw; right: 6vw; }
+  .title-topbar > div { gap: 2px; padding: 0; }
+  .title-wordmark small { display: none; }
+  .title-copy { font-size: 14px; }
+  .title-footer { display: none; }
 }

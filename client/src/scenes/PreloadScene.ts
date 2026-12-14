@@ -42,6 +42,6 @@ export class PreloadScene extends Phaser.Scene {
     if (this.failed.size) { ui.showLoadingFailure(this.failed.size); return; }
     registerPlayerAnims(this);
     registerAnimalAnims(this);
-    this.time.delayedCall(180, () => this.scene.start('TitleScene'));
+    this.scene.start('TitleScene');
   }
 }

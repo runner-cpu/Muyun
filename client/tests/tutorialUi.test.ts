@@ -152,11 +152,7 @@ describe('独立教学周的实际界面流程', () => {
     expect(winter).toBeTruthy();
     const { TitleScene } = await import('../src/scenes/TitleScene');
     const scene = new TitleScene();
-    const surface = scene as unknown as { drawBackdrop(): void; createMotes(): void };
-    vi.spyOn(surface, 'drawBackdrop').mockImplementation(() => undefined);
-    vi.spyOn(surface, 'createMotes').mockImplementation(() => undefined);
     Object.assign(scene, {
-      cameras: { main: { setZoom: vi.fn().mockReturnThis(), centerOn: vi.fn().mockReturnThis() } },
       scene: { start: vi.fn() },
     });
     scene.create();

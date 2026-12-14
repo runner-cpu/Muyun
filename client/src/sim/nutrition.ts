@@ -28,3 +28,8 @@ export function feedRatio(availableKg: number, requiredKg: number): number {
   if (requiredKg <= 0) return MAX_RATIO;
   return Math.max(0, Math.min(MAX_RATIO, availableKg / requiredKg));
 }
+
+/** Remove floating-point noise for visible kg and whole-kg orders only. */
+export function budgetKg(value: number): number {
+  return Math.max(0, Math.round(value * 1e6) / 1e6);
+}

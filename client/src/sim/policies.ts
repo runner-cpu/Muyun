@@ -1,8 +1,10 @@
 import { assessRun } from './assessment';
 import { hayPricePerKg } from './economy';
+import { feedBudget } from './feedBudget';
 import { findCard } from './events';
 import { ensureTracking } from './history';
 import { feedRequirementKg } from './nutrition';
+import { winterMissionStatus } from './objectives';
 import { planWeek } from './planner';
 import { hasRecordedInterval, restoreRunOrigin } from './replay';
 import { actionStatus, eventChoiceStatus, pastureUse } from './rules';
@@ -10,7 +12,19 @@ import { applyAction, endWeek, resolveEvent, weekEvent } from './run';
 import { SIM_VERSION } from './types';
 import type { Action, EventCard, RunMetrics, RunState, RunTracking } from './types';
 
-export type PolicyId = 'greedy' | 'search';
+export const POLICY_IDS = ['greedy', 'search', 'rotation-rule-v1'] as const;
+export type PolicyId = typeof POLICY_IDS[number];
+const POLICY_LABELS: Record<PolicyId, string> = {
+  greedy: '固定贪心基线', search: '每周受约束搜索', 'rotation-rule-v1': '轮牧与繁育',
+};
+export const ROTATION_REST_WEEKS = 4;
+/** Count actual decisions in settled weeks, not actions a policy only attempted. */
+export function strategyActionCounts(state: RunState) {
+  const choices = state.tracking?.weeks.flatMap(week => week.decisions) ?? [];
+  const count = (kind: Action['kind']) => choices.filter(d => d.kind === 'action' && d.action.kind === kind).length;
+  return { grazes: count('graze'), breeds: count('breed') };
+}
+
 export interface PolicyRun {
   state: RunState;
   actions: number;
@@ -23,6 +37,7 @@ export interface PolicyRun {
 export interface PolicyRow {
   id: 'player' | PolicyId;
   label: string;
+  ending: RunState['ending'];
   metrics: RunMetrics;
   assessment: ReturnType<typeof assessRun>;
   actions: number;
@@ -33,6 +48,7 @@ export interface PolicyRow {
 }
 export interface PolicyOutcome {
   completed: boolean;
+  winterMission: ReturnType<typeof winterMissionStatus>;
   /** True only for a completed run meeting the existing assessment conditions. */
   goalReached: boolean;
   /** Uses the actual recorded run baseline, not a rolling weekly threshold. */
@@ -69,26 +85,32 @@ export function comparePolicies(state: RunState): PolicyComparison {
   const playerAssessment = assessRun(state);
   const decisions = [...tracking.weeks.flatMap(w => w.decisions), ...tracking.pending];
   const rows: PolicyRow[] = [{
-    id: 'player', label: '玩家记录', metrics: playerAssessment.metrics, assessment: playerAssessment,
+    id: 'player', label: '玩家记录', ending: state.ending, metrics: playerAssessment.metrics, assessment: playerAssessment,
     actions: decisions.filter(d => d.kind === 'action').length, expanded: 0, elapsedMs: 0,
     outcome: policyOutcome(state, null, playerAssessment),
   }];
   const notes = [
-    '三方从同一真实记录起点和 seed 开始；两种自动策略的事件统一选择首个合法且可支付的选项，玩家保留真实选择。',
+    '从同一记录起点和 seed 开始。三种自动策略统一选择首个可执行的事件选项，玩家保留真实选择。',
     '搜索策略实际支付监测购置、行动和维护成本；买不起时使用固定贪心规则。',
-    '相同 seed 可重现结果；风险也取决于策略改变后的畜群状态，因此三方损失未必相同。',
+    `轮牧与繁育先治病，非冬季尝试配种，只在休满 ${ROTATION_REST_WEEKS} 周的草区放牧。预留周费后补草，剩余行动逐头出售公畜。`,
+    '相同 seed 可重现结果。畜群状态会随策略改变，损失也可能不同。',
   ];
   if (tracking.provenance === 'continued') notes.push(`仅比较第 ${tracking.origin.week} 周起的续玩区间，之前的历史未记录。`);
-  for (const id of ['greedy', 'search'] as const) {
+  for (const id of POLICY_IDS) {
     const run = simulatePolicy(restoreRunOrigin(state), id);
     const assessment = assessRun(run.state);
     rows.push({
-      id, label: id === 'greedy' ? '固定贪心基线' : '每周受约束搜索',
+      id, label: POLICY_LABELS[id], ending: run.state.ending,
       metrics: assessment.metrics, assessment, actions: run.actions,
       expanded: run.expanded, elapsedMs: run.elapsedMs, failure: run.failure,
       outcome: policyOutcome(run.state, run.failure, assessment),
     });
-    notes.push(...run.notes.map(note => `${id === 'greedy' ? '基线' : '搜索'}：${note}`));
+    if (id === 'rotation-rule-v1' && !run.failure) {
+      const { grazes, breeds } = strategyActionCounts(run.state);
+      notes.push(`本次轮牧与繁育策略实际放牧 ${grazes} 次、配种 ${breeds} 次。`
+        + (grazes === 0 && breeds === 0 ? '本次结果不能说明轮牧或配种的效果。' : ''));
+    }
+    notes.push(...run.notes.map(note => `${POLICY_LABELS[id]}：${note}`));
   }
   return { ...base, available: true, reason: null, rows, notes };
 }
@@ -97,7 +119,7 @@ export function comparePolicies(state: RunState): PolicyComparison {
 export function policyOutcome(state: RunState, failure: string | null = null, assessment = assessRun(state)): PolicyOutcome {
   const completed = state.ended && failure === null;
   return {
-    completed, goalReached: completed && assessment.eligible,
+    completed, winterMission: winterMissionStatus(state), goalReached: completed && assessment.eligible,
     retainedShare: assessment.retainedShare, retainedHalf: assessment.retainedShare >= 0.5,
   };
 }
@@ -146,8 +168,8 @@ export function simulatePolicy(origin: RunState, policy: PolicyId): PolicyRun {
         state = greedy.state; actions += greedy.actions;
       }
     } else {
-      const greedy = playGreedyWeek(state);
-      state = greedy.state; actions += greedy.actions;
+      const week = policy === 'rotation-rule-v1' ? playRotationWeek(state) : playGreedyWeek(state);
+      state = week.state; actions += week.actions;
     }
     if (failure) break;
     state = endWeek(state);
@@ -200,6 +222,29 @@ export function playGreedyWeek(origin: RunState): { state: RunState; actions: nu
     if (!usedCells.has(cell.id)) attempt({ kind: 'cut-hay', cellId: cell.id });
   }
   return { state, actions };
+}
+
+/** One visible turn only. simulatePolicy owns all event draws and settlements. */
+export function playRotationWeek(origin: RunState): { state: RunState; actions: number } {
+  let state = origin;
+  const attempt = (action: Action): boolean => {
+    const before = state;
+    state = applyAction(state, action);
+    return state !== before;
+  };
+  attempt({ kind: 'vet' });
+  if (state.season !== 'winter') attempt({ kind: 'breed' });
+  const pasture = state.pasture
+    .filter(cell => pastureUse(state, cell) === 'resting' && cell.restedWeeks >= ROTATION_REST_WEEKS)
+    .sort((a, b) => b.biomassKgPerHa - a.biomassKgPerHa)[0];
+  if (pasture) attempt({ kind: 'graze', cellId: pasture.id });
+  const { safeKg } = feedBudget(state);
+  if (safeKg) attempt({ kind: 'buy-hay', kg: safeKg });
+  const males = state.animals.filter(a => a.alive && a.sex === 'male').sort((a, b) => b.weightKg - a.weightKg);
+  for (const animal of males) {
+    if (!state.actionsLeft || !attempt({ kind: 'sell', animalIds: [animal.id] })) break;
+  }
+  return { state, actions: origin.actionsLeft - state.actionsLeft };
 }
 
 function chooseEvent(state: RunState, card: EventCard): RunState | null {

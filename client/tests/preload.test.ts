@@ -44,12 +44,13 @@ describe('资源加载恢复', () => {
   });
 
   it('successful loading registers animations and reaches the title', () => {
-    const { scene, events, start } = setup();
+    const { scene, events, start, delay } = setup();
     events.get('progress')!(1);
     scene.create();
     expect(mocks.player).toHaveBeenCalledWith(scene);
     expect(mocks.animals).toHaveBeenCalledWith(scene);
     expect(start).toHaveBeenCalledWith('TitleScene');
+    expect(delay).not.toHaveBeenCalled();
     expect(mocks.ui.showLoadingFailure).not.toHaveBeenCalled();
   });
 });

@@ -1,3 +1,4 @@
+import { animalPrice } from '../../sim/economy';
 import { actionLimit } from '../../sim/rules';
 import { applyEffect } from '../../sim/runEffects';
 import type { Effect, RunState } from '../../sim/types';
@@ -15,8 +16,18 @@ export function eventEffectSummary(state: RunState, effect: Effect): string {
   if (after.labor !== state.labor) parts.push(`可用人手 ${signed(after.labor - state.labor)}，下周行动上限 ${actionLimit(after)} 点`);
   const living = state.animals.filter(animal => animal.alive);
   const remaining = after.animals.filter(animal => animal.alive);
-  const departed = living.length - remaining.length;
-  if (departed) parts.push(`${(effect.money ?? 0) > 0 ? '出栏' : '损失'} ${departed} 头`);
+  const staying = new Set(remaining.map(animal => animal.id));
+  const departed = living.filter(animal => !staying.has(animal.id));
+  if (departed.length) {
+    const payment = effect.money ?? 0;
+    const tags = departed.map(animal => `${animal.species === 'yak' ? '牦牛' : '藏羊'} ${animal.tag}`).join('、');
+    parts.push(`${payment > 0 ? '出栏' : '损失'} ${departed.length} 头（${tags}）`);
+    if (payment > 0) {
+      const market = departed.reduce((total, animal) => total + animalPrice(animal, state.season), 0);
+      const difference = payment - market;
+      parts.push(`这笔收入${difference > 0 ? '高于' : difference < 0 ? '低于' : '等于'}集市估价 ${yuan(market)}${difference ? `（相差 ${yuan(Math.abs(difference))}）` : ''}`);
+    }
+  }
   const infected = remaining.filter(animal => animal.health === 'sick').length - living.filter(animal => animal.health === 'sick').length;
   if (infected > 0) parts.push(`新增症状 ${infected} 头`);
   if (effect.bcsDelta && remaining.length) {

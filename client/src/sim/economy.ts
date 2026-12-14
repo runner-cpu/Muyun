@@ -1,5 +1,5 @@
 import { matureWeightKg } from './animal';
-import type { Animal, Ending, Season, Species, TechKind } from './types';
+import type { Animal, Ending, RunState, Season, Species, TechKind } from './types';
 
 const BASE_PRICE: Record<Species, number> = { yak: 7000, sheep: 1000 };
 
@@ -13,7 +13,9 @@ const SEASON_PRICE: Record<Season, number> = {
 const HAY_BASE_PER_KG = 1.6;
 const HAY_SEASON: Record<Season, number> = { spring: 1.1, summer: 1, autumn: 1, winter: 1.5 };
 
-const LABOUR_WEEKLY = 260;
+export const LABOUR_WEEKLY = 260;
+export const HIRE_COST = 3000;
+export const vetCost = (sickCount: number): number => 200 + 50 * sickCount;
 const COLLAR_UPKEEP = 3;
 const VACCINE_UPKEEP = 40;
 const SCAN_UPKEEP = 30;
@@ -41,6 +43,11 @@ export function weeklyCosts(
     + tech.collared * COLLAR_UPKEEP
     + (tech.vaccinated ? VACCINE_UPKEEP : 0)
     + (tech.scanned ? SCAN_UPKEEP : 0);
+}
+
+export function currentWeeklyCosts(state: Pick<RunState, 'animals' | 'labor' | 'tech'>): number {
+  const collared = state.animals.filter(animal => animal.alive && animal.collar).length;
+  return weeklyCosts(state.labor, { ...state.tech, collared });
 }
 
 export function sellAnimals(

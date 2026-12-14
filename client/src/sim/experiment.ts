@@ -1,10 +1,10 @@
 import { captureMetrics } from './history';
 import { feedRequirementKg } from './nutrition';
 import {
-  MAX_CANDIDATES, MAX_EXPANDED_NODES, PLAN_PROFILES, PLANNER_VERSION,
+  MAX_CANDIDATES, MAX_EXPANDED_NODES, PLAN_PROFILES, PLANNER_VERSION, LEGACY_PLANNER_VERSION,
   planWeek, SEARCH_DEPTH, SEARCH_WIDTH,
 } from './planner';
-import type { PlanResult, PlanningProfile } from './planner';
+import type { PlanResult, PlanningProfile, PlannerVersion } from './planner';
 import { actionStatus, pastureUse } from './rules';
 import { applyAction } from './run';
 import { settleDeterministic } from './settlement';
@@ -14,13 +14,18 @@ import type { Action, ReplayOrigin, RunMetrics, RunState } from './types';
 export const WEEK_EXPERIMENT_SCHEMA = 'muyun-week-experiment-v1';
 export const MAX_EXPERIMENT_JSON_LENGTH = 2_000_000;
 const PROFILES: readonly PlanningProfile[] = ['balanced', 'ecology', 'assets'];
-export const WEEK_EXPERIMENT_LIMITATIONS = Object.freeze([
+const V2_LIMITATIONS = Object.freeze([
   '这是当前周的假设试算，不是已发生的经营记录；不会改变真实存档、行动点或历史。',
   '仅结算可见的饲喂、体况生长、草场恢复及维护费用；不抽取未来天气、事件、疫病或出生。',
   'F 为本周饲草覆盖率，E 为 1−平均退化，H 为当前起点下的健康评价，V 为当前起点下的净资产评价；E 不等于最终生态分。',
   '每种取向先优先足草且结算现金大于零的方案，再按各自权重排序；不同权重下的总分不能直接比较。',
   '有限宽度和候选动作的束搜索不保证全局最优，也不表示全局帕累托前沿；不同取向可能得到完全相同的行动。',
   '免疫的未来风险收益不在本周确定性模型内；结果不能证明真实牧场收益、教学效果或策略总能胜出。',
+]);
+
+export const WEEK_EXPERIMENT_LIMITATIONS = Object.freeze([
+  ...V2_LIMITATIONS,
+  '若无法同时足草并保留正现金，优先保留正现金，再按偏好评分。补草按整公斤下单、整元计费。',
 ]);
 
 export interface ExperimentProjection {
@@ -63,7 +68,7 @@ export interface ExperimentPlan extends PlanResult {
 }
 
 export interface WeekExperiment {
-  plannerVersion: typeof PLANNER_VERSION;
+  plannerVersion: PlannerVersion;
   simulationVersion: typeof SIM_VERSION;
   /** Accidental stale-result guard; this checksum is not an authentication signature. */
   inputFingerprint: string;
@@ -77,7 +82,7 @@ export interface WeekExperiment {
 
 export interface WeekExperimentExport {
   schema: typeof WEEK_EXPERIMENT_SCHEMA;
-  plannerVersion: typeof PLANNER_VERSION;
+  plannerVersion: PlannerVersion;
   simulationVersion: typeof SIM_VERSION;
   source: { kind: 'hypothetical-current-week'; description: string };
   method: {
@@ -109,14 +114,18 @@ export interface WeekExperimentVerification {
 
 /** Independent alternatives from one observable state; never executes on the real run. */
 export function compareWeekPlans(state: RunState): WeekExperiment {
+  return runExperiment(state, PLANNER_VERSION);
+}
+
+function runExperiment(state: RunState, plannerVersion: PlannerVersion): WeekExperiment {
   const input = experimentInput(state);
   const result: WeekExperiment = {
-    plannerVersion: PLANNER_VERSION, simulationVersion: SIM_VERSION,
+    plannerVersion, simulationVersion: SIM_VERSION,
     inputFingerprint: fingerprint(input), week: input.week, seed: input.seed,
     lockedReason: null, baseline: null, plans: [], totalExpanded: 0,
   };
   if (input.ended || !input.tech.scanned) {
-    result.lockedReason = planWeek(input).lockedReason;
+    result.lockedReason = planWeek(input, 'balanced', plannerVersion).lockedReason;
     return result;
   }
 
@@ -124,7 +133,7 @@ export function compareWeekPlans(state: RunState): WeekExperiment {
   result.baseline = baseline;
   const sequenceOwners = new Map<string, PlanningProfile>();
   result.plans = PROFILES.map(profile => {
-    const plan = planWeek(input, profile);
+    const plan = planWeek(input, profile, plannerVersion);
     const key = JSON.stringify(plan.actions);
     const sameActionsAs = sequenceOwners.get(key) ?? null;
     if (!sameActionsAs) sequenceOwners.set(key, profile);
@@ -165,23 +174,25 @@ export function verifyWeekExperiment(serialized: unknown): WeekExperimentVerific
     validateJsonTree(payload);
     const record = object(payload, '实验文件');
     if (record.schema !== WEEK_EXPERIMENT_SCHEMA) return invalid('不支持的周策略实验文件版本。');
-    if (record.simulationVersion !== SIM_VERSION || record.plannerVersion !== PLANNER_VERSION) {
+    const version = record.plannerVersion;
+    if (record.simulationVersion !== SIM_VERSION || (version !== PLANNER_VERSION && version !== LEGACY_PLANNER_VERSION)) {
       return invalid('模拟或规划器版本不同，不能保证准确复算。');
     }
     const input = validateInput(record.input);
     // Reject altered formulas/constraints before spending time on search.
-    const manifest = exportPayload(input, undefined);
+    const manifest = exportPayload(input, undefined, version);
     const { output: providedOutput, ...providedManifest } = record;
     const { output: _output, ...expectedManifest } = manifest;
     if (canonical(providedManifest) !== canonical(expectedManifest)) {
       return invalid('实验元数据、约束或公开权重与当前版本不一致。');
     }
-    const actual = compareWeekPlans(input);
+    const actual = runExperiment(input, version);
     if (canonical(nonTimedOutput(providedOutput)) !== canonical(nonTimedOutput(actual))) {
       return invalid('试算结果与当前输入的复算不一致，文件可能已被修改。');
     }
-    return { valid: true, reason: actual.lockedReason ? '复算通过：当前状态锁定，未执行搜索。'
-      : '复算通过：基线、三种取向、逐步效果与全部非耗时结果一致。', experiment: actual };
+    const prefix = version === LEGACY_PLANNER_VERSION ? '已按历史规划器 v2 复算。' : '';
+    return { valid: true, reason: prefix + (actual.lockedReason ? '复算通过：当前状态锁定，未执行搜索。'
+      : '复算通过：基线、三种取向、逐步效果与全部非耗时结果一致。'), experiment: actual };
   } catch (error) {
     return invalid(error instanceof SyntaxError ? '无法读取 JSON，请检查实验文件格式。'
       : error instanceof Error ? `无法验证：${error.message}` : '无法验证此实验文件。');
@@ -234,9 +245,9 @@ function experimentInput(state: RunState): ReplayOrigin {
   };
 }
 
-function exportPayload(input: ReplayOrigin, output: WeekExperiment | undefined): Omit<WeekExperimentExport, 'output'> & { output: WeekExperiment | undefined } {
+function exportPayload(input: ReplayOrigin, output: WeekExperiment | undefined, plannerVersion: PlannerVersion = PLANNER_VERSION): Omit<WeekExperimentExport, 'output'> & { output: WeekExperiment | undefined } {
   return {
-    schema: WEEK_EXPERIMENT_SCHEMA, plannerVersion: PLANNER_VERSION, simulationVersion: SIM_VERSION,
+    schema: WEEK_EXPERIMENT_SCHEMA, plannerVersion, simulationVersion: SIM_VERSION,
     source: { kind: 'hypothetical-current-week', description: '从可见当前状态独立试算；不含真实经营轨迹和未来随机结果。' },
     method: {
       search: 'beam-search', width: SEARCH_WIDTH, maximumDepth: SEARCH_DEPTH,
@@ -249,7 +260,7 @@ function exportPayload(input: ReplayOrigin, output: WeekExperiment | undefined):
         pastureUsesPerWeek: 1, canStopEarly: true,
       },
     },
-    input, output, limitations: WEEK_EXPERIMENT_LIMITATIONS,
+    input, output, limitations: plannerVersion === LEGACY_PLANNER_VERSION ? V2_LIMITATIONS : WEEK_EXPERIMENT_LIMITATIONS,
   };
 }
 

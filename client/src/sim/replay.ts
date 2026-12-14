@@ -106,7 +106,7 @@ export function replayRun(serialized: string | RunExport): RunState {
 }
 
 /** JSON object key order is not part of the recorded evidence. */
-function sameJson(left: unknown, right: unknown): boolean {
+export function sameJson(left: unknown, right: unknown): boolean {
   const canonical = (value: unknown): string => {
     if (Array.isArray(value)) return `[${value.map(canonical).join(',')}]`;
     if (value !== null && typeof value === 'object') {

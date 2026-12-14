@@ -53,10 +53,10 @@ export const EVENTS: EventCard[] = [
   {
     id: 'price-surge',
     title: '活畜涨价',
-    body: '邻县办赛马会，活畜价格突然涨了一截。',
+    body: '邻县办赛马会，收购商愿意按固定价格立即收一头牲畜。',
     choices: [
-      { id: 'sell', label: '趁机出栏', hint: '高价卖掉一头', effect: { money: 4000, loseAnimals: 1 } },
-      { id: 'hold', label: '再养养', hint: '赌价格还能涨', effect: {} },
+      { id: 'sell', label: '趁机出栏', hint: '按固定价出栏一头，请核对耳标和集市估价', effect: { money: 4000, loseAnimals: 1 } },
+      { id: 'hold', label: '再养养', hint: '保留牲畜，稍后可在集市自行选择出售', effect: {} },
     ],
   },
   {

@@ -8,8 +8,11 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 0.0.0.0",
     "test": "vitest run",
+    "test:browser": "node scripts/browser-smoke.mjs",
     "sim:monte": "vite-node scripts/monte-carlo.ts",
     "sim:strategies": "vite-node scripts/strategy-benchmark.ts",
+    "sim:winter-timing": "vite-node scripts/winter-timing.ts",
+    "sim:verify-evidence": "node scripts/verify-evidence.mjs",
     "sim:verify-week": "vite-node scripts/verify-week-experiment.ts",
     "gen:ranch": "node ../tools/gen-terrain.mjs && node ../tools/gen-sprites.mjs && node ../tools/gen-structures.mjs"
   },
@@ -18,6 +21,7 @@
   },
   "devDependencies": {
     "@types/node": "24.10.1",
+    "playwright": "1.64.0",
     "typescript": "5.9.3",
     "vite": "7.3.7",
     "vitest": "3.2.7"

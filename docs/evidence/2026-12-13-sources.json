@@ -1,0 +1,115 @@
+{
+  "snapshotDate": "2026-12-13",
+  "method": "2026-12-13 检索 GitHub 公开仓库与相关网页，直接访问仓库主页、README、项目官网与手册。记录仓库页 stargazerCount 与 forksCount，当天多次读取可能变化。性能和用户规模没有跨项目可比的统一口径。",
+  "projects": [
+    {
+      "name": "runner-cpu/Muyun",
+      "url": "https://github.com/runner-cpu/Muyun",
+      "stars": 0,
+      "forks": 0,
+      "observedStrength": "高原草畜平衡主题、可复算模拟、中文像素牧场和决策实验。",
+      "gapToAddress": "分发入口、贡献路径、公开证据和可持续社区尚弱。"
+    },
+    {
+      "name": "jeremyckahn/farmhand",
+      "url": "https://github.com/jeremyckahn/farmhand",
+      "stars": 149,
+      "forks": 47,
+      "observedStrength": "浏览器即玩、移动端适配、长短时游玩入口，以及 Wiki、Discord、Reddit 等连续触达渠道。",
+      "adopted": "保留网页即玩；增加教学入口、四周挑战、可分享战报、截图和文档导航。"
+    },
+    {
+      "name": "yairm210/Unciv",
+      "url": "https://github.com/yairm210/Unciv",
+      "stars": 11729,
+      "forks": 2103,
+      "observedStrength": "多平台发行、翻译和模组生态、清晰贡献入口，降低非核心程序员参与门槛。",
+      "adopted": "提供 CONTRIBUTING.md，列出测试、文案、课堂、参数和素材等非代码参与路径。"
+    },
+    {
+      "name": "OpenTTD/OpenTTD",
+      "url": "https://github.com/OpenTTD/OpenTTD",
+      "stars": 8586,
+      "forks": 1388,
+      "observedStrength": "完整手册、多人玩法、独立财务入口和建设前成本估算，帮助玩家理解长期取舍。",
+      "adopted": "展示补草费用、剩余缺口和扣除周费后可用余额，结算页拆解现金、畜群和干草估值。"
+    },
+    {
+      "name": "NetLogo/models",
+      "url": "https://github.com/NetLogo/models",
+      "stars": 128,
+      "forks": 99,
+      "observedStrength": "开放模型库和可重复实验；BehaviorSpace 支持参数实验、批量运行和统计输出。",
+      "adopted": "固定公开 seed，保留包含失败的逐局 CSV，区分正式基准和事后探索。玩家可在周图切换真实记录时点。"
+    },
+    {
+      "name": "jmdejong/Asciifarm",
+      "url": "https://github.com/jmdejong/Asciifarm",
+      "stars": 84,
+      "forks": 5,
+      "observedStrength": "多人持久世界，README 单列操作按键。",
+      "adopted": "在首页列出快捷键与场景操作，保留独立浏览器存档，暂不引入联机服务。"
+    },
+    {
+      "name": "t42ji2ji/keyfarm",
+      "url": "https://github.com/t42ji2ji/keyfarm",
+      "stars": 73,
+      "forks": 13,
+      "observedStrength": "用每次输入推动作物分阶段生长，明确使用后需要休耕。",
+      "adopted": "沿用利用与休牧标签，补充真实时点回看。没有引入被动挂机或系统级输入采集。"
+    },
+    {
+      "name": "hackagotchi/hackagotchi",
+      "url": "https://github.com/hackagotchi/hackagotchi",
+      "stars": 33,
+      "forks": 11,
+      "observedStrength": "作者回顾围绕既有社区的共同游玩与交流，项目已停止运营。",
+      "adopted": "让小组用同一挑战条件比较战报，暂不引入常驻账号、虚拟币和社区交易。"
+    }
+  ],
+  "officialReferences": [
+    {
+      "title": "Lakeland / Field Day Learning Games",
+      "url": "https://fielddaylab.org/play/lakeland/",
+      "observed": "页面将 7–12 年级、30–45 分钟、免登录网页游玩、教师材料和农业/水体污染主题放在同一传播入口；每月数千名儿童参与为官网自述。",
+      "adopted": "将教学周、可跳过引导、课堂 worksheet、学习边界和教师可复核证据列为产品层，而不是只展示玩法。"
+    },
+    {
+      "title": "OpenTTD Hotkeys",
+      "url": "https://wiki.openttd.org/en/Manual/Hotkeys",
+      "observed": "Shift + Click 可在操作前显示费用估算。",
+      "adopted": "市场和出售流程在确认前显示实际支出、收入、周费和风险。"
+    },
+    {
+      "title": "OpenTTD Game Interface",
+      "url": "https://wiki.openttd.org/en/Manual/Game%20interface",
+      "observed": "财务入口独立可见，玩家能持续理解现金与资产。",
+      "adopted": "局末展示净资产构成。趋势分列现金、草场现存草量与存栏，干草库存单独列入周表。"
+    },
+    {
+      "title": "NetLogo Wolf Sheep Predation",
+      "url": "https://ccl.northwestern.edu/netlogo/models/WolfSheepPredation",
+      "observed": "模型把实时监视器、种群和趋势图并列展示。",
+      "adopted": "逐周回顾用三条独立刻度趋势表达现金、草量和存栏，且不跨越缺失周连接。"
+    },
+    {
+      "title": "NetLogo BehaviorSpace",
+      "url": "https://docs.netlogo.org/behaviorspace.html",
+      "observed": "支持参数实验、批量运行、输出统计和实验配置。",
+      "adopted": "策略基准使用公开 seed、版本锁定、方法说明、完整失败案例和固定挑战结果。"
+    }
+  ],
+  "limits": [
+    "页面关注量会变化，快照仅代表 2026-12-13 核实值。",
+    "没有把 stars/forks 换算成真实受众规模，也没有声称竞品因某一功能必然获得更多用户。",
+    "受众扩大仍需要实际发布、渠道运营、玩家研究和教学评估。"
+  ],
+  "selection": "按经营玩法、开源参与、操作反馈、模拟实验和课堂组织选取参照。另用 GitHub 仓库搜索 \"farming game\" in:description stars:>30 补充小型项目。后续部分 API 查询遇到限流，本文为目的性抽样，非完整排行。",
+  "onlineBuildCheck": {
+    "url": "https://runner-cpu.github.io/Muyun/",
+    "observedEntry": "index-CxMRa_Qk.js",
+    "localEntry": "index-30txa0R7.js",
+    "date": "2026-12-13",
+    "note": "既有 Pages 页面返回 HTTP 200，HTML 引用的文件名与本地基线一致。此次没有部署或做线上全流程验收。"
+  }
+}

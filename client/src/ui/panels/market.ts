@@ -1,6 +1,9 @@
 import { gameState } from '../../core/GameState';
-import { animalPrice, hayPricePerKg } from '../../sim/economy';
+import { animalPrice, HIRE_COST, LABOUR_WEEKLY } from '../../sim/economy';
 import type { RunState } from '../../sim/types';
+import { feedBudget } from '../../sim/feedBudget';
+import { captureMetrics } from '../../sim/history';
+import { sheepUnitEquivalent } from '../../sim/pasture';
 import { actionLimit } from '../../sim/rules';
 import { ui } from '../instance';
 import { animalFilters, animalPage, animalPagination, bindAnimalList } from './animalList';
@@ -13,6 +16,29 @@ export function customHayQuote(state: RunState, input: string): { kg: number | n
   const kg = input.trim() ? Number(input) : NaN;
   if (!Number.isSafeInteger(kg) || kg <= 0) return { kg: null, cost: 0, reason: '请输入大于零的整数公斤数。' };
   return { kg, ...actionStatus(state, { kind: 'buy-hay', kg }) };
+}
+
+const kg = (n: number) => `${n.toLocaleString('zh-CN')} kg`;
+
+export function hayQuoteText(state: RunState, quote: ReturnType<typeof customHayQuote>): string {
+  if (quote.kg === null) return '每次购买消耗 1 行动点。';
+  const cost = `1 行动点，费用 ${yuan(quote.cost)}`;
+  if (quote.reason) return cost;
+  const { gapKg, fixedCost } = feedBudget(state);
+  const cash = state.money - quote.cost - fixedCost;
+  const feed = gapKg > quote.kg ? `还缺 ${kg(gapKg - quote.kg)}` : '本周饲草已齐';
+  return `${cost}。买后${feed}，扣除周费后${cash > 0 ? `结余 ${yuan(cash)}` : '现金将耗尽'}。`;
+}
+
+export function salePreview(state: RunState, id: string) {
+  const animal = state.animals.find(item => item.id === id && item.alive);
+  if (!animal) return null;
+  const remainingUnits = captureMetrics(state).sheepUnits - sheepUnitEquivalent(animal);
+  const minimum = state.tracking ? state.tracking.baseline.sheepUnits / 2 : null;
+  return {
+    tag: animal.tag, pregnant: animal.pregnant, price: animalPrice(animal, state.season), remainingUnits,
+    minimum, belowTarget: minimum !== null && remainingUnits < minimum,
+  };
 }
 
 export function openMarketPanel(): void {
@@ -28,8 +54,10 @@ export function openMarketPanel(): void {
   const render = (): void => {
     const state = gameState.run;
     const blizzard = state.weather === 'blizzard';
-    const hayPrice = hayPricePerKg(state.season, blizzard);
+    const { price, fixedCost, gapKg, safeKg } = feedBudget(state);
     const quote = customHayQuote(state, hayInput);
+    const preset = (quantity: number) => actionControl(state, { kind: 'buy-hay', kg: quantity },
+      `买草 ${quantity} kg`, `id="buy-${quantity}"`, hayQuoteText(state, customHayQuote(state, String(quantity))));
     const herd = state.animals.filter((animal) => animal.alive)
       .sort((a, b) => animalPrice(b, state.season) - animalPrice(a, state.season));
     const list = animalPage(herd, filter, page);
@@ -37,7 +65,7 @@ export function openMarketPanel(): void {
     const rows = list.items.map((animal) => {
       const price = animalPrice(animal, state.season);
       return `<tr>
-        <td>${escapeHtml(animal.tag)}</td><td>${animal.species === 'yak' ? '牦牛' : '藏羊'}</td>
+        <td>${escapeHtml(animal.tag)}</td><td>${animal.species === 'yak' ? '牦牛' : '藏羊'} · ${animal.sex === 'male' ? '公' : animal.pregnant ? '妊娠' : '母'}</td>
         <td>${Math.round(animal.weightKg)} kg</td><td>${animal.bcs.toFixed(1)}</td><td>${yuan(price)}</td>
         <td>${actionControl(state, { kind: 'sell', animalIds: [animal.id] }, '出售', `data-sell="${escapeHtml(animal.id)}" aria-label="出售 ${escapeHtml(animal.tag)}"`, `1 行动点，收入 ${yuan(price)}`)}</td>
       </tr>`;
@@ -45,37 +73,47 @@ export function openMarketPanel(): void {
     root.innerHTML = `
       ${panelStatus(state)}
       <section class="panel-section"><h3>补给与人手</h3>
-        <p class="modal-note">可用现金 ${yuan(state.money)}。当前草价 ${hayPrice.toFixed(2)} 元/kg${blizzard ? '，暴雪期间价格翻倍' : ''}。</p>
-        <div class="modal-actions panel-actions">
-          ${actionControl(state, { kind: 'buy-hay', kg: 200 }, '买草 200 kg', 'id="buy-200"')}
-          ${actionControl(state, { kind: 'buy-hay', kg: 500 }, '买草 500 kg', 'id="buy-500"')}
-          ${actionControl(state, { kind: 'hire' }, '雇一名帮工', 'id="hire"', `1 行动点，费用 ¥3,000；下周行动上限 ${actionLimit({ labor: state.labor + 1 })} 点，此后每周增加 ¥260 人工成本`)}
-        </div>
+        <dl class="market-budget">
+          <div><dt>本周饲草缺口</dt><dd class="${gapKg ? 'danger-text' : ''}">${kg(gapKg)}</dd></div>
+          <div><dt>可用现金</dt><dd>${yuan(state.money)}</dd></div>
+          <div><dt>人工与维护费</dt><dd>${yuan(fixedCost)}</dd></div>
+        </dl>
         <form class="market-custom-hay" id="market-custom-hay" novalidate>
+          <div class="market-suggestion">
+            <p>草价 ${price.toFixed(2)} 元/kg${blizzard ? '（暴雪翻倍）' : ''}。${!gapKg ? '本周饲草已齐，可为下周储草。'
+              : !state.actionsLeft ? '本周行动已用完。' : !safeKg ? '留足周费后无法再买草，可先放牧或回笼现金。'
+              : safeKg < gapKg ? `预留周费和现金后可补 ${kg(safeKg)}，还差 ${kg(gapKg - safeKg)}。` : '补齐后仍可支付周费并保留现金。'}</p>
+            ${safeKg ? `<button type="button" id="fill-hay-gap" class="text-btn" data-kg="${safeKg}">${safeKg < gapKg ? '填入可负担量' : '填入缺口'} ${kg(safeKg)}</button>` : ''}
+          </div>
           <div class="market-hay-field">
             <label for="custom-hay-kg">自定义购草（整公斤）</label>
             <input id="custom-hay-kg" name="hay-kg" type="number" min="1" step="1" inputmode="numeric" required value="${escapeHtml(hayInput)}" aria-describedby="custom-hay-cost custom-hay-reason" aria-invalid="${quote.kg === null}">
           </div>
-          <button type="submit" class="pixel-btn" id="buy-custom-hay" ${quote.reason ? 'disabled' : ''}>按数量买草</button>
+          <button type="submit" class="pixel-btn primary" id="buy-custom-hay" ${quote.reason ? 'disabled' : ''}>按数量买草</button>
           <div class="market-hay-feedback">
-            <output id="custom-hay-cost" for="custom-hay-kg">${quote.kg === null ? '每次购买消耗 1 行动点。' : `1 行动点，费用 ${yuan(quote.cost)}`}</output>
+            <output id="custom-hay-cost" for="custom-hay-kg">${hayQuoteText(state, quote)}</output>
             <p id="custom-hay-reason" class="market-hay-reason" role="status" aria-live="polite">${escapeHtml(quote.reason ?? '')}</p>
           </div>
         </form>
+        <div class="modal-actions panel-actions market-presets">
+          ${preset(200)}
+          ${preset(500)}
+          ${actionControl(state, { kind: 'hire' }, '雇一名帮工', 'id="hire"', `1 行动点，费用 ${yuan(HIRE_COST)}。下周行动上限 ${actionLimit({ labor: state.labor + 1 })} 点，每周增加 ${yuan(LABOUR_WEEKLY)} 人工费`)}
+        </div>
         <div class="reserve-market-link"><p class="modal-note">雇工与设备会持续扣费；出售会降低需草，也会减少距保留存栏下限的余量。</p><button type="button" class="pixel-btn tiny" id="market-reserves">先看三周储备账</button></div>
       </section>
       <section class="panel-section"><h3>出售牲畜</h3>
-        <p class="modal-note">按估价从高到低排列。可切换种类、翻页选择每一头牲畜，出售后会立即离栏。</p>
+        <p class="modal-note">按估价从高到低排列。选择一头查看交易明细，确认后离栏，每头消耗 1 行动点。</p>
         ${animalFilters(herd, filter, list)}
-        ${list.items.length ? `<div class="table-wrap"><table class="data-table" aria-label="可出售的牲畜">
-          <thead><tr><th scope="col">耳标</th><th scope="col">种类</th><th scope="col">体重</th><th scope="col">体况</th><th scope="col">估价</th><th scope="col">操作</th></tr></thead>
+        ${list.items.length ? `<div class="table-wrap" role="region" aria-label="牲畜报价，可横向滚动" tabindex="0"><table class="data-table" aria-label="可出售的牲畜">
+          <thead><tr><th scope="col">耳标</th><th scope="col">种类与性别</th><th scope="col">体重</th><th scope="col">体况</th><th scope="col">估价</th><th scope="col">操作</th></tr></thead>
           <tbody>${rows}</tbody></table></div>` : '<div class="empty-state"><h3>没有可出售的牲畜</h3><p>切换种类查看其他牲畜；所有出售和死亡记录都会同步到存栏。</p></div>'}
         ${animalPagination(list)}
       </section>`;
 
     bindAnimalList(root, filter, (nextFilter, nextPage) => { filter = nextFilter; page = nextPage; render(); });
     root.querySelectorAll<HTMLButtonElement>('[data-sell]').forEach((button) => {
-      button.addEventListener('click', () => actFromPanel({ kind: 'sell', animalIds: [button.dataset.sell!] }, ui, render));
+      button.addEventListener('click', () => confirmSale(button.dataset.sell!));
     });
     root.querySelector('#buy-200')?.addEventListener('click', () => actFromPanel({ kind: 'buy-hay', kg: 200 }, ui, render));
     root.querySelector('#buy-500')?.addEventListener('click', () => actFromPanel({ kind: 'buy-hay', kg: 500 }, ui, render));
@@ -89,14 +127,19 @@ export function openMarketPanel(): void {
     const updateQuote = () => {
       hayInput = customInput.value;
       const current = customHayQuote(gameState.run, hayInput);
-      root.querySelector<HTMLOutputElement>('#custom-hay-cost')!.textContent = current.kg === null
-        ? '每次购买消耗 1 行动点。' : `1 行动点，费用 ${yuan(current.cost)}`;
+      root.querySelector<HTMLOutputElement>('#custom-hay-cost')!.textContent = hayQuoteText(gameState.run, current);
       root.querySelector<HTMLElement>('#custom-hay-reason')!.textContent = current.reason ?? '';
       customInput.setAttribute('aria-invalid', String(current.kg === null));
       customButton.disabled = current.reason !== null;
       return current;
     };
     customInput.addEventListener('input', updateQuote);
+    root.querySelector('#fill-hay-gap')?.addEventListener('click', () => {
+      customInput.value = String(safeKg);
+      updateQuote();
+      customInput.focus();
+      customInput.select();
+    });
     root.querySelector<HTMLFormElement>('#market-custom-hay')!.addEventListener('submit', event => {
       event.preventDefault();
       const current = updateQuote();
@@ -106,5 +149,31 @@ export function openMarketPanel(): void {
       if (completed && restoreInputFocus) root.querySelector<HTMLInputElement>('#custom-hay-kg')?.focus({ preventScroll: true });
     });
   };
+  // Reuse the market dialog so cancel returns to the same quantity, filter and row.
+  function confirmSale(id: string): void {
+    const state = gameState.run;
+    const sale = salePreview(state, id);
+    if (!sale) { render(); return; }
+    root.innerHTML = `<section class="market-sale">
+      <h3 tabindex="-1">出售 ${escapeHtml(sale.tag)}？</h3>
+      <p>收入 <strong>${yuan(sale.price)}</strong>，消耗 1 行动点。成交后现金为 ${yuan(state.money + sale.price)}。</p>
+      <p class="${sale.belowTarget ? 'danger-text' : ''}">出售后剩余 ${sale.remainingUnits} 羊单位。${sale.minimum === null ? '缺少起点记录。' : `最高成果需保留至少 ${sale.minimum} 羊单位。${sale.belowTarget ? '出售后将低于这个目标。' : ''}`}</p>
+      ${sale.pregnant ? '<p class="danger-text">这头母畜已妊娠，离栏后无法在本场产仔。</p>' : ''}
+      <p class="modal-note">确认后立即离栏并自动保存，无法撤销。</p>
+      <div class="modal-actions"><button type="button" id="sale-cancel" class="pixel-btn">取消</button>
+        <button type="button" id="sale-confirm" class="pixel-btn primary">确认出售</button></div>
+    </section>`;
+    root.querySelector<HTMLElement>('h3')?.focus();
+    root.querySelector('#sale-cancel')?.addEventListener('click', () => {
+      render();
+      Array.from(root.querySelectorAll<HTMLButtonElement>('[data-sell]')).find(button => button.dataset.sell === id)?.focus();
+    });
+    root.querySelector('#sale-confirm')?.addEventListener('click', () => {
+      if (state !== gameState.run) { render(); ui.toast('牧场状态已变化，请重新核对报价。', 'bad'); return; }
+      if (actFromPanel({ kind: 'sell', animalIds: [id] }, ui, render)) {
+        root.querySelector<HTMLButtonElement>('[data-animal-filter][aria-pressed="true"]')?.focus();
+      }
+    });
+  }
   mount();
 }

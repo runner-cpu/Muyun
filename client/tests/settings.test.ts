@@ -64,11 +64,7 @@ afterEach(() => {
 
 function mountTitle(): TitleScene {
   const scene = new TitleScene();
-  const backdrop = scene as unknown as { drawBackdrop(): void; createMotes(): void };
-  vi.spyOn(backdrop, 'drawBackdrop').mockImplementation(() => undefined);
-  vi.spyOn(backdrop, 'createMotes').mockImplementation(() => undefined);
-  const camera = { setZoom: vi.fn().mockReturnThis(), centerOn: vi.fn().mockReturnThis() };
-  Object.assign(scene, { scene: { start: vi.fn() }, cameras: { main: camera } });
+  Object.assign(scene, { scene: { start: vi.fn() } });
   scene.create();
   return scene;
 }
@@ -117,6 +113,23 @@ describe('sound settings and saved progress', () => {
     expect(status.textContent).toContain('原始数据仍保留');
     expect(mocks.ui.showTitle).toHaveBeenCalledWith(false);
     expect(localStorage.getItem('muyun-save')).toBe('{broken');
+  });
+
+  it('显示双存档各自的周次，无记录时隐藏继续按钮', () => {
+    const elements = new Map(['btn-continue', 'btn-continue-winter', 'save-status', 'btn-new', 'btn-winter']
+      .map(id => [id, Object.assign(new Control(), { hidden: false })]));
+    vi.stubGlobal('document', { getElementById: (id: string) => elements.get(id) });
+    mountTitle();
+    expect(elements.get('btn-continue')?.hidden).toBe(true);
+    expect(elements.get('btn-continue-winter')?.hidden).toBe(true);
+    existingSave();
+    const winter = createDefaultState(10, 'winter-challenge-v1');
+    expect(saveSystem.save(winter)).toBe(true);
+    mountTitle();
+    expect(elements.get('btn-continue')?.hidden).toBe(false);
+    expect(elements.get('btn-continue')?.textContent).toContain('第 7 周');
+    expect(elements.get('btn-continue-winter')?.hidden).toBe(false);
+    expect(elements.get('btn-continue-winter')?.textContent).toContain('第 10 周');
   });
 
   it('reports failure to save a newly started game', () => {

@@ -1,0 +1,496 @@
+{
+  "schema": "muyun-week-experiment-v1",
+  "plannerVersion": "beam-profile-v2",
+  "simulationVersion": "decision-v2",
+  "source": {
+    "kind": "hypothetical-current-week",
+    "description": "从可见当前状态独立试算；不含真实经营轨迹和未来随机结果。"
+  },
+  "method": {
+    "search": "beam-search",
+    "width": 24,
+    "maximumDepth": 5,
+    "maximumCandidates": 16,
+    "maximumExpandedPerProfile": 1552,
+    "profiles": {
+      "balanced": {
+        "id": "balanced",
+        "label": "均衡经营",
+        "description": "兼顾本周饲草、草场、健康与资产。",
+        "weights": {
+          "feed": 45,
+          "ecology": 20,
+          "health": 20,
+          "value": 15
+        }
+      },
+      "ecology": {
+        "id": "ecology",
+        "label": "草场优先",
+        "description": "在饲草和现金条件满足后，更重视草场退化。",
+        "weights": {
+          "feed": 45,
+          "ecology": 35,
+          "health": 15,
+          "value": 5
+        }
+      },
+      "assets": {
+        "id": "assets",
+        "label": "资产优先",
+        "description": "在饲草和现金条件满足后，更重视本周净资产。",
+        "weights": {
+          "feed": 45,
+          "ecology": 10,
+          "health": 15,
+          "value": 30
+        }
+      }
+    },
+    "constraints": {
+      "availableActions": 1,
+      "minimumRetainedSheepUnits": 2.5,
+      "safeFeedGapToleranceKg": 0.000001,
+      "settlementCashMustBePositive": true,
+      "pastureUsesPerWeek": 1,
+      "canStopEarly": true
+    }
+  },
+  "input": {
+    "scenario": "winter-challenge-v1",
+    "seed": 20261030,
+    "week": 10,
+    "season": "winter",
+    "money": 50,
+    "hayKg": 0,
+    "labor": 0,
+    "reputation": 50,
+    "animals": [
+      {
+        "id": "test-yak",
+        "tag": "Y-001",
+        "species": "yak",
+        "sex": "female",
+        "ageWeeks": 208,
+        "weightKg": 520,
+        "bcs": 3,
+        "health": "healthy",
+        "pregnant": false,
+        "lactating": false,
+        "collar": false,
+        "alive": true
+      }
+    ],
+    "pasture": [],
+    "actionsLeft": 1,
+    "grazedKg": 0,
+    "weather": "blizzard",
+    "tech": {
+      "collared": 0,
+      "vaccinated": false,
+      "scanned": true
+    },
+    "usedEvents": [],
+    "flags": {},
+    "log": [],
+    "ended": false,
+    "ending": null
+  },
+  "output": {
+    "plannerVersion": "beam-profile-v2",
+    "simulationVersion": "decision-v2",
+    "inputFingerprint": "fnv1a-61eb4dd2",
+    "week": 10,
+    "seed": 20261030,
+    "lockedReason": null,
+    "baseline": {
+      "metrics": {
+        "week": 10,
+        "money": 20,
+        "hayKg": 0,
+        "herdValue": 9009,
+        "netAssets": 9029,
+        "aliveCount": 1,
+        "sheepUnits": 5,
+        "averageBcs": 2.8,
+        "healthyCount": 1,
+        "grassKg": 0,
+        "averageDegradation": 0,
+        "deaths": 0,
+        "sold": 0,
+        "population": 1,
+        "weeklyFeedKg": 99.71500000000002,
+        "weeklyCost": 30
+      },
+      "feedNeedKg": 100.10000000000001,
+      "feedGapKg": 100.10000000000001,
+      "feedCoverage": 0,
+      "safe": false
+    },
+    "plans": [
+      {
+        "profile": "balanced",
+        "components": {
+          "feed": {
+            "value": 0.02997002997002997,
+            "weight": 45,
+            "points": 1.3486513486513485
+          },
+          "ecology": {
+            "value": 1,
+            "weight": 20,
+            "points": 20
+          },
+          "health": {
+            "value": 0.9620000000000001,
+            "weight": 20,
+            "points": 19.240000000000002
+          },
+          "value": {
+            "value": 0.46448087431693996,
+            "weight": 15,
+            "points": 6.9672131147541
+          }
+        },
+        "actions": [
+          {
+            "kind": "buy-hay",
+            "kg": 3
+          }
+        ],
+        "score": 47.555864463405456,
+        "metrics": {
+          "week": 10,
+          "money": 6,
+          "hayKg": 0,
+          "herdValue": 9014,
+          "netAssets": 9020,
+          "aliveCount": 1,
+          "sheepUnits": 5,
+          "averageBcs": 2.81,
+          "healthyCount": 1,
+          "grassKg": 0,
+          "averageDegradation": 0,
+          "deaths": 0,
+          "sold": 0,
+          "population": 1,
+          "weeklyFeedKg": 99.73425000000002,
+          "weeklyCost": 30
+        },
+        "expanded": 2,
+        "elapsedMs": 0,
+        "lockedReason": null,
+        "safe": false,
+        "explanation": "当前搜索未找到同时足草且结算现金大于零的方案；本方案仍缺草 98 kg，确定性结算后现金 6 元。保留试算起点至少一半羊单位；未计未来天气、事件与疫病，有限搜索不保证最优。",
+        "feedNeedKg": 100.10000000000001,
+        "feedGapKg": 97.10000000000001,
+        "feedCoverage": 0.02997002997002997,
+        "sameActionsAs": null,
+        "steps": [
+          {
+            "index": 1,
+            "action": {
+              "kind": "buy-hay",
+              "kg": 3
+            },
+            "cost": 14,
+            "income": 0,
+            "immediate": {
+              "week": 10,
+              "money": 36,
+              "hayKg": 3,
+              "herdValue": 9100,
+              "netAssets": 9143,
+              "aliveCount": 1,
+              "sheepUnits": 5,
+              "averageBcs": 3,
+              "healthyCount": 1,
+              "grassKg": 0,
+              "averageDegradation": 0,
+              "deaths": 0,
+              "sold": 0,
+              "population": 1,
+              "weeklyFeedKg": 100.10000000000001,
+              "weeklyCost": 30
+            },
+            "settled": {
+              "week": 10,
+              "money": 6,
+              "hayKg": 0,
+              "herdValue": 9014,
+              "netAssets": 9020,
+              "aliveCount": 1,
+              "sheepUnits": 5,
+              "averageBcs": 2.81,
+              "healthyCount": 1,
+              "grassKg": 0,
+              "averageDegradation": 0,
+              "deaths": 0,
+              "sold": 0,
+              "population": 1,
+              "weeklyFeedKg": 99.73425000000002,
+              "weeklyCost": 30
+            },
+            "feedNeedKg": 100.10000000000001,
+            "feedGapKg": 97.10000000000001
+          }
+        ],
+        "delta": {
+          "money": -14,
+          "hayKg": 0,
+          "netAssets": -9,
+          "averageBcs": 0.010000000000000231,
+          "averageDegradation": 0,
+          "grassKg": 0,
+          "sheepUnits": 0,
+          "feedGapKg": -3
+        }
+      },
+      {
+        "profile": "ecology",
+        "components": {
+          "feed": {
+            "value": 0.02997002997002997,
+            "weight": 45,
+            "points": 1.3486513486513485
+          },
+          "ecology": {
+            "value": 1,
+            "weight": 35,
+            "points": 35
+          },
+          "health": {
+            "value": 0.9620000000000001,
+            "weight": 15,
+            "points": 14.430000000000001
+          },
+          "value": {
+            "value": 0.46448087431693996,
+            "weight": 5,
+            "points": 2.3224043715846996
+          }
+        },
+        "actions": [
+          {
+            "kind": "buy-hay",
+            "kg": 3
+          }
+        ],
+        "score": 53.10105572023605,
+        "metrics": {
+          "week": 10,
+          "money": 6,
+          "hayKg": 0,
+          "herdValue": 9014,
+          "netAssets": 9020,
+          "aliveCount": 1,
+          "sheepUnits": 5,
+          "averageBcs": 2.81,
+          "healthyCount": 1,
+          "grassKg": 0,
+          "averageDegradation": 0,
+          "deaths": 0,
+          "sold": 0,
+          "population": 1,
+          "weeklyFeedKg": 99.73425000000002,
+          "weeklyCost": 30
+        },
+        "expanded": 2,
+        "elapsedMs": 0,
+        "lockedReason": null,
+        "safe": false,
+        "explanation": "当前搜索未找到同时足草且结算现金大于零的方案；本方案仍缺草 98 kg，确定性结算后现金 6 元。保留试算起点至少一半羊单位；未计未来天气、事件与疫病，有限搜索不保证最优。",
+        "feedNeedKg": 100.10000000000001,
+        "feedGapKg": 97.10000000000001,
+        "feedCoverage": 0.02997002997002997,
+        "sameActionsAs": "balanced",
+        "steps": [
+          {
+            "index": 1,
+            "action": {
+              "kind": "buy-hay",
+              "kg": 3
+            },
+            "cost": 14,
+            "income": 0,
+            "immediate": {
+              "week": 10,
+              "money": 36,
+              "hayKg": 3,
+              "herdValue": 9100,
+              "netAssets": 9143,
+              "aliveCount": 1,
+              "sheepUnits": 5,
+              "averageBcs": 3,
+              "healthyCount": 1,
+              "grassKg": 0,
+              "averageDegradation": 0,
+              "deaths": 0,
+              "sold": 0,
+              "population": 1,
+              "weeklyFeedKg": 100.10000000000001,
+              "weeklyCost": 30
+            },
+            "settled": {
+              "week": 10,
+              "money": 6,
+              "hayKg": 0,
+              "herdValue": 9014,
+              "netAssets": 9020,
+              "aliveCount": 1,
+              "sheepUnits": 5,
+              "averageBcs": 2.81,
+              "healthyCount": 1,
+              "grassKg": 0,
+              "averageDegradation": 0,
+              "deaths": 0,
+              "sold": 0,
+              "population": 1,
+              "weeklyFeedKg": 99.73425000000002,
+              "weeklyCost": 30
+            },
+            "feedNeedKg": 100.10000000000001,
+            "feedGapKg": 97.10000000000001
+          }
+        ],
+        "delta": {
+          "money": -14,
+          "hayKg": 0,
+          "netAssets": -9,
+          "averageBcs": 0.010000000000000231,
+          "averageDegradation": 0,
+          "grassKg": 0,
+          "sheepUnits": 0,
+          "feedGapKg": -3
+        }
+      },
+      {
+        "profile": "assets",
+        "components": {
+          "feed": {
+            "value": 0.02997002997002997,
+            "weight": 45,
+            "points": 1.3486513486513485
+          },
+          "ecology": {
+            "value": 1,
+            "weight": 10,
+            "points": 10
+          },
+          "health": {
+            "value": 0.9620000000000001,
+            "weight": 15,
+            "points": 14.430000000000001
+          },
+          "value": {
+            "value": 0.46448087431693996,
+            "weight": 30,
+            "points": 13.9344262295082
+          }
+        },
+        "actions": [
+          {
+            "kind": "buy-hay",
+            "kg": 3
+          }
+        ],
+        "score": 39.71307757815955,
+        "metrics": {
+          "week": 10,
+          "money": 6,
+          "hayKg": 0,
+          "herdValue": 9014,
+          "netAssets": 9020,
+          "aliveCount": 1,
+          "sheepUnits": 5,
+          "averageBcs": 2.81,
+          "healthyCount": 1,
+          "grassKg": 0,
+          "averageDegradation": 0,
+          "deaths": 0,
+          "sold": 0,
+          "population": 1,
+          "weeklyFeedKg": 99.73425000000002,
+          "weeklyCost": 30
+        },
+        "expanded": 2,
+        "elapsedMs": 0,
+        "lockedReason": null,
+        "safe": false,
+        "explanation": "当前搜索未找到同时足草且结算现金大于零的方案；本方案仍缺草 98 kg，确定性结算后现金 6 元。保留试算起点至少一半羊单位；未计未来天气、事件与疫病，有限搜索不保证最优。",
+        "feedNeedKg": 100.10000000000001,
+        "feedGapKg": 97.10000000000001,
+        "feedCoverage": 0.02997002997002997,
+        "sameActionsAs": "balanced",
+        "steps": [
+          {
+            "index": 1,
+            "action": {
+              "kind": "buy-hay",
+              "kg": 3
+            },
+            "cost": 14,
+            "income": 0,
+            "immediate": {
+              "week": 10,
+              "money": 36,
+              "hayKg": 3,
+              "herdValue": 9100,
+              "netAssets": 9143,
+              "aliveCount": 1,
+              "sheepUnits": 5,
+              "averageBcs": 3,
+              "healthyCount": 1,
+              "grassKg": 0,
+              "averageDegradation": 0,
+              "deaths": 0,
+              "sold": 0,
+              "population": 1,
+              "weeklyFeedKg": 100.10000000000001,
+              "weeklyCost": 30
+            },
+            "settled": {
+              "week": 10,
+              "money": 6,
+              "hayKg": 0,
+              "herdValue": 9014,
+              "netAssets": 9020,
+              "aliveCount": 1,
+              "sheepUnits": 5,
+              "averageBcs": 2.81,
+              "healthyCount": 1,
+              "grassKg": 0,
+              "averageDegradation": 0,
+              "deaths": 0,
+              "sold": 0,
+              "population": 1,
+              "weeklyFeedKg": 99.73425000000002,
+              "weeklyCost": 30
+            },
+            "feedNeedKg": 100.10000000000001,
+            "feedGapKg": 97.10000000000001
+          }
+        ],
+        "delta": {
+          "money": -14,
+          "hayKg": 0,
+          "netAssets": -9,
+          "averageBcs": 0.010000000000000231,
+          "averageDegradation": 0,
+          "grassKg": 0,
+          "sheepUnits": 0,
+          "feedGapKg": -3
+        }
+      }
+    ],
+    "totalExpanded": 6
+  },
+  "limitations": [
+    "这是当前周的假设试算，不是已发生的经营记录；不会改变真实存档、行动点或历史。",
+    "仅结算可见的饲喂、体况生长、草场恢复及维护费用；不抽取未来天气、事件、疫病或出生。",
+    "F 为本周饲草覆盖率，E 为 1−平均退化，H 为当前起点下的健康评价，V 为当前起点下的净资产评价；E 不等于最终生态分。",
+    "每种取向先优先足草且结算现金大于零的方案，再按各自权重排序；不同权重下的总分不能直接比较。",
+    "有限宽度和候选动作的束搜索不保证全局最优，也不表示全局帕累托前沿；不同取向可能得到完全相同的行动。",
+    "免疫的未来风险收益不在本周确定性模型内；结果不能证明真实牧场收益、教学效果或策略总能胜出。"
+  ]
+}

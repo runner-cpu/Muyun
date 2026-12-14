@@ -1,6 +1,6 @@
 import { bus } from '../core/emitter';
 import { DialogueBox } from './dialoguebox';
-import { renderHud, setText } from './HudView';
+import { renderHud } from './HudView';
 import { openSettingsPanel, restoreTheme } from './settings';
 import { openGuidePanel } from './panels/guide';
 import { closeHudSection } from './HudLayout';
@@ -77,10 +77,8 @@ export class UIManager {
   showTitle(hasSave: boolean): void {
     this.hideLoading();
     this.title.classList.remove('hidden');
-    const continueBtn = document.getElementById('btn-continue') as HTMLButtonElement | null;
-    if (continueBtn) continueBtn.disabled = !hasSave;
+    document.getElementById('btn-new')?.classList.toggle('primary', !hasSave);
     document.getElementById('save-status')?.classList.remove('save-warning');
-    setText('save-status', hasSave ? '上次的牧场还在等你，继续照料吧。' : '还没有存档，从这个春天开始吧。');
     document.getElementById('app')!.dataset.playing = 'false';
   }
   hideTitle(): void { this.title.classList.add('hidden'); }
@@ -140,6 +138,9 @@ export class UIManager {
   closeModal(force = false): void {
     if (!this.isModalOpen()) return;
     if (!this.modalClosable && !force) return;
+    // WebKit may keep focus on the hidden card until the next paint, swallowing a quick shortcut.
+    const focused = document.activeElement;
+    if (focused instanceof HTMLElement && this.modalCard.contains(focused)) focused.blur();
     this.modalRoot.classList.add('hidden');
     this.hud.inert = false;
     this.title.inert = false;
@@ -159,7 +160,7 @@ export class UIManager {
   private onModalKeyDown = (event: KeyboardEvent): void => {
     if (event.key === 'Escape') { event.preventDefault(); this.closeModal(); }
     if (event.key === 'Tab') {
-    const controls = Array.from(this.modalCard.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), summary, a[href], [tabindex="0"]'))
+      const controls = Array.from(this.modalCard.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), summary, a[href], [tabindex="0"]'))
       .filter(control => control.tabIndex >= 0 && control.getClientRects().length > 0);
       const first = controls[0];
       const last = controls.at(-1);

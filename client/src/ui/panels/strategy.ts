@@ -30,7 +30,7 @@ export function openStrategyPanel(onBack?: () => void, draft?: StrategyDraft): v
       <p id="strategy-run-status" class="modal-note" role="status"></p><div id="strategy-output"></div>
       <div class="decision-context-action"><div><h3>把本周方案放回整局目标</h3><p>查看三周库存压力、持续费用与保留存栏下限。本周安全条件不替代局末达标条件。</p></div><button type="button" class="pixel-btn" id="strategy-reserves">查看三周储备账</button></div>
       <details class="decision-method"><summary>查看搜索依据与预测边界</summary>
-        <p>每种偏好先选择饲草覆盖且结算后现金大于零的方案，再按本组权重评分。${Object.values(PLAN_PROFILES).map(profile => `${escapeHtml(profile.label)}：${profile.weights.feed}F + ${profile.weights.ecology}E + ${profile.weights.health}H + ${profile.weights.value}V`).join('；')}。不同权重的总分不能直接比较。</p>
+        <p>优先足草且结算后现金为正的方案。两项无法兼顾时，先留足周费和正现金，再按偏好评分。${Object.values(PLAN_PROFILES).map(profile => `${escapeHtml(profile.label)}：${profile.weights.feed}F + ${profile.weights.ecology}E + ${profile.weights.health}H + ${profile.weights.value}V`).join('；')}。不同权重的总分不能直接比较。</p>
         <p>F 为饲草覆盖率，E 为 1 − 平均退化；E 与局末同时考虑草量和退化的生态分不同。H、V 为相对本次试算起点的健康和经营评价，均归一化为 0–1。</p>
         <p>束搜索宽度 ${SEARCH_WIDTH}，每节点最多 ${MAX_CANDIDATES} 个候选，最多 ${SEARCH_DEPTH} 层。至少保留本次试算起点一半羊单位；同一区每周最多放牧或割草一次。局末最高成果另按开局基准检查。</p>
         <p class="modal-note">权重与阈值为游戏设计参数。免疫的未来风险收益不在本周确定性预测中，未被选中不代表免疫没有价值。有限搜索不保证最优；参考方案不是实际牧场经营建议。</p></details>

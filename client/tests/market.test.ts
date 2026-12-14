@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { gameState } from '../src/core/GameState';
 import { createRun } from '../src/sim/run';
 import { saveSystem } from '../src/systems/SaveSystem';
-import { customHayQuote } from '../src/ui/panels/market';
+import { customHayQuote, salePreview, hayQuoteText } from '../src/ui/panels/market';
 import { actFromPanel } from '../src/ui/panels/panelActions';
 
 vi.mock('../src/ui/instance', () => ({ ui: {} }));
@@ -44,5 +44,24 @@ describe('自定义购草', () => {
     expect(gameState.actionsLeft).toBe(before.actionsLeft - 1);
     expect(saveSystem.save).toHaveBeenCalledOnce();
     expect(refresh).toHaveBeenCalledOnce();
+  });
+});
+
+describe('经营前核对', () => {
+  it('展示购草后的周费结余和剩余缺口，提醒现金将耗尽', () => {
+    const s = { ...createRun(12), money: 696, hayKg: 0 };
+    const text = hayQuoteText(s, customHayQuote(s, '100'));
+    expect(text).toContain('还缺');
+    expect(text).toContain('现金将耗尽');
+    s.money++;
+    expect(hayQuoteText(s, customHayQuote(s, '100'))).toContain('结余 ¥1');
+  });
+  it('出售前标出妊娠、存栏下限，预览不写入状态', () => {
+    const s = createRun(7);
+    s.animals = [{ ...s.animals[0], pregnant: true }];
+    const before = JSON.stringify(s);
+    expect(salePreview(s, s.animals[0].id)).toMatchObject({ pregnant: true, belowTarget: true, remainingUnits: 0 });
+    expect(salePreview(s, 'missing')).toBeNull();
+    expect(JSON.stringify(s)).toBe(before);
   });
 });

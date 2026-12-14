@@ -74,6 +74,17 @@ describe('结算面板的存档与历史边界', () => {
     expect(saveSystem.load('winter-challenge-v1')?.run.money).toBe(5432);
   });
 
+  it('覆盖失败时保留上次完局，不先删除存档', () => {
+    markEnded();
+    expect(saveSystem.save(gameState.toData())).toBe(true);
+    const previous = localStorage.getItem('muyun-save');
+    vi.spyOn(localStorage, 'setItem').mockImplementation(() => { throw new Error('quota'); });
+    openResultPanel();
+    mocks.callbacks.get('#result-again')!();
+    expect(localStorage.getItem('muyun-save')).toBe(previous);
+    expect(mocks.toast).toHaveBeenCalledWith(expect.stringContaining('未能保存'), 'bad', 4000);
+  });
+
   it('完局前禁用对照与导出，历史日志不会插入未转义 HTML', () => {
     const data = gameState.toData();
     data.run.log.push({ week: 1, tone: 'info', text: '<img src=x onerror=alert(1)>' });

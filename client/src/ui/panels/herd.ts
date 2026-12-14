@@ -1,4 +1,5 @@
 import { gameState } from '../../core/GameState';
+import { vetCost } from '../../sim/economy';
 import { bcsLabel } from '../../sim/animal';
 import { isBreedingEligible } from '../../sim/reproduction';
 import { collarInsights } from '../../sim/insights';
@@ -45,10 +46,10 @@ export function openHerdPanel(): void {
       ${statRow([[herd.length, '存栏'], [averageBcs.toFixed(1), '平均体况 BCS'], [pregnant, '妊娠'], [sick, '患病']])}
       ${panelStatus(state)}
       <p class="modal-note">场景抽样展示 ${sampleSceneAnimals(herd).length} / ${herd.length} 头真实个体，优先展示患病、偏瘦牲畜。红色菱形表示患病，黄色三角表示偏瘦或亚临床，青色颈带表示项圈。点击场景牲畜或下方耳标查看档案。</p>
-      <p class="decision-herd-context">${sick > 0 ? `${sick} 头患病，优先核对治疗费用。` : '当前没有患病个体。'}${thin > 0 ? ` ${thin} 头 BCS 低于 2.5，留意本周饲草。` : ''} ${pregnant} 头在栏妊娠${newborns === null ? '' : `，记录起点后新增 ${newborns} 头`}。只有结局结算时仍在栏、存活的孕母参与产仔。</p>
+      <p class="decision-herd-context">${sick > 0 ? `${sick} 头患病，优先核对治疗费用。` : '当前没有患病个体。'}${thin > 0 ? ` ${thin} 头 BCS 低于 2.5，留意本周饲草。` : ''} ${pregnant} 头在栏妊娠${newborns === null ? '' : `，记录起点后新增 ${newborns} 头`}。游戏允许冬季配种。第 13 周末，仍在栏的存活孕母统一产仔，幼畜计入畜群估值。</p>
       <div class="decision-context-action decision-context-compact"><p>${collars.length ? `已监测 ${collars.length} 头，${falling.length} 头在最近记录中体况下降；在科技面板查看个体差值与关注项。` : '佩戴项圈可查看个体的真实体况趋势；每头购置 ¥180，每周维护 ¥3。'}</p><button type="button" class="pixel-btn" id="herd-monitor">${collars.length ? '查看项圈记录' : '查看项圈费用'}</button></div>
       <div class="modal-actions panel-actions">
-        ${actionControl(state, { kind: 'vet' }, '请兽医', 'id="panel-vet"', `1 行动点，治疗 ${sick} 头，费用 ¥${200 + 50 * sick}`)}
+        ${actionControl(state, { kind: 'vet' }, '请兽医', 'id="panel-vet"', `1 行动点，治疗 ${sick} 头，费用 ¥${vetCost(sick)}`)}
         ${actionControl(state, { kind: 'breed' }, '安排配种', 'id="panel-breed"', `1 行动点，${eligible} 头母畜符合条件，不花现金`)}
       </div>
       ${animalFilters(herd, filter, list)}
