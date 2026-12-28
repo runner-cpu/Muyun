@@ -15,14 +15,22 @@ export function renderHud(): void {
   const number = (n: number): string => Math.ceil(n).toLocaleString('zh-CN');
   setText('hud-week', weekLabel(gameState.week));
   setText('hud-week-compact', weekLabel(gameState.week));
+  setText('hud-quick-week', weekLabel(gameState.week));
   setText('hud-season', seasonLabel(gameState.season));
+  setText('hud-quick-season', seasonLabel(gameState.season));
   setText('hud-weather', snapshot.weatherLabel);
+  setText('hud-quick-weather', snapshot.weatherLabel);
   setText('hud-money', number(gameState.money));
+  setText('hud-quick-money', number(gameState.money));
   setText('hud-hay', number(gameState.hayKg));
+  setText('hud-quick-hay', number(gameState.hayKg));
+  setText('hud-quick-feed', snapshot.feedGapKg > 0 ? `${number(snapshot.feedGapKg)} kg` : '已齐');
+  setText('hud-quick-herd', String(snapshot.aliveCount));
   setText('hud-reputation', String(gameState.reputation));
   setText('hud-actions', String(gameState.actionsLeft));
   setText('hud-action-limit', String(actionLimit(gameState.run)));
   setText('hud-actions-compact', `行动 ${gameState.actionsLeft}/${actionLimit(gameState.run)}`);
+  setText('hud-quick-actions', `${gameState.actionsLeft}/${actionLimit(gameState.run)}`);
   const objective = seasonObjectives(gameState.run).find(item => item.season === gameState.season);
   setText('hud-objective', objective ? `${objective.title} · ${objective.current}` : '先安排放牧，再补足饲草。');
   setText('hud-herd', String(snapshot.aliveCount));
@@ -30,6 +38,7 @@ export function renderHud(): void {
   setText('hud-feed-need', number(snapshot.feedRequiredHayKg));
   setText('hud-feed-status', snapshot.feedGapKg > 0 ? `库存还缺 ${number(snapshot.feedGapKg)} kg` : `喂养后预计剩余 ${number(snapshot.hayAfterFeedingKg)} kg`);
   document.getElementById('hud-feed-status')?.classList.toggle('bad', snapshot.feedGapKg > 0);
+  document.getElementById('hud-quick-bar')?.classList.toggle('is-alert', snapshot.feedGapKg > 0 || snapshot.cashAtRisk || snapshot.sickCount > 0);
   const alert = weeklyAlert(gameState.run);
   setText('hud-alert-compact', gameState.ended ? '已结束' : !snapshot.aliveCount ? '暂无存栏' : snapshot.feedGapKg > 0
     ? `缺草 ${number(snapshot.feedGapKg)} kg` : snapshot.cashAtRisk ? '现金将耗尽'

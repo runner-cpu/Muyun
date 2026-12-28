@@ -1,10 +1,18 @@
 # 牧云 · Muyun: Highland Ranch
 
+[![Play online](https://img.shields.io/badge/Play%20online-牧云-203c31?style=for-the-badge)](https://runner-cpu.github.io/Muyun/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?style=flat-square&logo=typescript&logoColor=white)](client/)
+[![Tests](https://img.shields.io/badge/tests-421%20passing-315f3d?style=flat-square)](docs/ACCEPTANCE.md)
+[![License](https://img.shields.io/badge/license-MIT-dec285?style=flat-square)](LICENSE)
+
+> **[🎮 立即在线游玩](https://runner-cpu.github.io/Muyun/)** · [English README](README.en.md)
+
+![牧云标题画面，高原草场、牦牛与藏羊](docs/evidence/title-1280.png)
+
 冬天只剩四周。用最后一个行动点买草，给牛羊留足口粮，还是让一块草场多休息一周？《牧云》是一款中文像素牧场经营游戏。用有限的现金和行动安排放牧、储草和繁育，再用实际结算检验自己的判断。
 
 [在线游玩](https://runner-cpu.github.io/Muyun/) · [演示指南](docs/DEMO.md) · [课堂实验单](docs/winter-challenge-worksheet.md) · [参与改进](CONTRIBUTING.md)
 
-![牧云标题画面，高原草场、牦牛与三种游戏入口](docs/evidence/title-1280.png)
 
 ## 选一个起点
 

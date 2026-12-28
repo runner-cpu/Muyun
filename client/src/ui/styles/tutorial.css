@@ -24,3 +24,13 @@
   .title-topbar > div { gap: 2px; }
   .title-topbar .text-btn { font-size: 11px; padding-inline: 8px; }
 }
+
+.tutorial-journey { display: flex; align-items: stretch; gap: 8px; margin: 0 0 20px; padding: 12px; background: linear-gradient(90deg, var(--field), transparent); border: 1px solid var(--line); }
+.tutorial-journey-step { display: grid; grid-template-columns: auto 1fr; column-gap: 7px; align-items: center; flex: 1; min-width: 0; color: var(--muted); }
+.tutorial-journey-step b { grid-row: span 2; display: grid; place-items: center; width: 25px; height: 25px; border-radius: 50%; background: var(--line); color: var(--cream); font-size: 12px; }
+.tutorial-journey-step span { font-weight: 700; font-size: 12px; }
+.tutorial-journey-step small { grid-column: 2; font-size: 10px; line-height: 1.4; }
+.tutorial-journey-step.active { color: var(--cream); }
+.tutorial-journey-step.active b { background: var(--yellow); color: #213b30; }
+.tutorial-journey-line { align-self: center; width: 22px; height: 1px; background: var(--line); }
+@media (max-width: 560px) { .tutorial-journey { display: grid; grid-template-columns: auto 1fr; gap: 8px; } .tutorial-journey-step { grid-column: 1 / -1; } .tutorial-journey-line { display: none; } }

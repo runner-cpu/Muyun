@@ -9,7 +9,8 @@
     <meta property="og:description" content="从一周饲草练习开始。安排轮牧、补草与繁育，看看你的牛羊能否平安越冬。" />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="https://runner-cpu.github.io/Muyun/assets/art/plateau-title.webp" />
-    <link rel="icon" type="image/png" href="/assets/structures/barn.png" />
+    <link rel="icon" type="image/png" href="./assets/structures/barn.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="preload" href="/assets/art/plateau-title.webp" as="image" />
     <link rel="preload" href="/assets/fonts/fusion-pixel-12px.woff2" as="font" type="font/woff2" crossorigin />
     <title>牧云 · 高原牧场</title>
@@ -46,6 +47,24 @@
         <footer class="title-footer"><span>一座牧场，十三周四季。</span><span>键鼠游玩 / 触屏横屏</span></footer>
       </section>
       <div id="hud" class="hidden">
+        <div id="hud-quick-bar" class="hud-quick-bar" aria-label="牧场实时状态">
+          <button id="btn-quick-overview" class="quick-week" type="button" aria-label="查看本周概览"><b id="hud-quick-week">第 1 周</b><span id="hud-quick-season">春季</span><small id="hud-quick-weather">晴朗</small></button>
+          <div class="quick-metrics" aria-label="关键资源">
+            <span class="quick-metric"><small>现金</small><b>¥<span id="hud-quick-money">12,000</span></b></span>
+            <span class="quick-metric"><small>干草</small><b><span id="hud-quick-hay">2,200</span><em>kg</em></b></span>
+            <span class="quick-metric quick-feed-metric"><small>本周缺草</small><b id="hud-quick-feed">0 kg</b></span>
+            <span class="quick-metric"><small>存栏</small><b><span id="hud-quick-herd">50</span><em>头</em></b></span>
+            <span class="quick-metric"><small>行动</small><b id="hud-quick-actions">3/3</b></span>
+          </div>
+          <nav class="quick-nav" aria-label="快速打开经营工具">
+            <button type="button" data-quick-panel="herd" aria-label="打开畜群">畜群</button>
+            <button type="button" data-quick-panel="pasture" aria-label="打开草场">草场</button>
+            <button type="button" data-quick-panel="market" aria-label="打开集市">集市</button>
+            <button type="button" data-quick-panel="tech" aria-label="打开科技">科技</button>
+          </nav>
+          <button id="btn-quick-end-week" type="button" class="pixel-btn primary quick-end">结束本周</button>
+        </div>
+        <div id="juice-root" aria-live="polite" aria-atomic="true"></div>
         <aside id="tutorial-invitation" class="tutorial-invitation hidden" aria-label="教学周邀请">
           <p>先花 3 分钟学一下？<span>照料 8 头牦牛，练习放牧与补草。</span></p>
           <div><button type="button" class="pixel-btn primary" id="tutorial-invitation-start">试试教学周</button><button type="button" class="text-btn" id="tutorial-invitation-skip">跳过</button></div>

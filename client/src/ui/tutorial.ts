@@ -18,6 +18,7 @@ export function openTutorialWeek(): void {
   const root = ui.openModal({
     title: '教学周 · 先喂饱牦牛',
     subtitle: '8 头牦牛 · 先放牧，再看缺口',
+    context: false,
     body: '<div id="tutorial-content"></div>',
     onClose: () => document.getElementById('modal-card')?.classList.remove('tutorial-modal'),
   });
@@ -34,6 +35,7 @@ export function openTutorialWeek(): void {
       : view.grazedKg > 0 ? `放牧已提供 ${kg(view.grazedKg)}，还缺 ${kg(view.gapKg)}；按缺口补草，观察数字变化。`
         : '先试着放牧 P1：放牧提供本周可吃的草，剩下的缺口再用干草补足。';
     host.innerHTML = `<section aria-label="教学周练习">
+      <div id="tutorial-journey" class="tutorial-journey" aria-label="教学路线"><div class="tutorial-journey-step active"><b>1</b><span>看缺口</span><small>先知道牛羊需要多少草</small></div><div class="tutorial-journey-line" aria-hidden="true"></div><div class="tutorial-journey-step ${view.grazedKg > 0 ? 'active' : ''}"><b>2</b><span>放牧</span><small>让草场承担一部分口粮</small></div><div class="tutorial-journey-line" aria-hidden="true"></div><div class="tutorial-journey-step ${view.gapKg === 0 ? 'active' : ''}"><b>3</b><span>补足</span><small>再用干草填平剩下的缺口</small></div></div>
       ${figures(view.needKg, view.availableKg, view.gapKg)}
       <p class="tutorial-hint" role="status">${hint}</p>
       <div class="tutorial-actions">

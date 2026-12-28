@@ -92,3 +92,8 @@
 .guide-steps li + li { margin-top: 22px; }
 .guide-steps h3 { margin: 0 0 6px; font-size: 16px; }
 .guide-steps p { font-size: 12px; color: var(--muted); }
+
+.modal-context { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: -8px 0 16px; padding: 8px 12px; background: var(--field); border-left: 3px solid var(--green); color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.modal-context span { white-space: nowrap; }
+.modal-context b { color: var(--cream); font-size: 12px; }
+.modal-context b.bad { color: var(--red); }

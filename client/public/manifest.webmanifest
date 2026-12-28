@@ -1,0 +1,16 @@
+{
+  "name": "牧云 · 高原牧场",
+  "short_name": "牧云",
+  "description": "在像素高原安排轮牧、补草和繁育，走过十三周四季。",
+  "lang": "zh-CN",
+  "start_url": "./?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#203c31",
+  "theme_color": "#203c31",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "192x192", "type": "image/svg+xml", "purpose": "any maskable" },
+    { "src": "./icon.svg", "sizes": "512x512", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

@@ -8,6 +8,8 @@ import type { RunState, ScenarioId } from '../../sim/types';
 import { saveSystem } from '../../systems/SaveSystem';
 import { ui } from '../instance';
 import { goalScore } from '../goalScore';
+import { assessRun } from '../../sim/assessment';
+import { audio } from '../../systems/AudioManager';
 import { bindChallengeShare, challengeShareText } from '../challengeShare';
 import { openOverviewPanel } from './overview';
 import { assessmentMarkup, comparisonMetricsMarkup, OBJECTIVE_STATUS, objectiveMarkup, bindHistoryTrends, weekHistoryMarkup } from './reviewView';
@@ -58,9 +60,39 @@ function restartRun(seed: number | undefined, scenario: ScenarioId): void {
   if (!saved) ui.toast('新局已经开始，但浏览器未能保存。请检查存储权限。', 'bad', 4000);
 }
 
+function outcomePostcard(state: RunState): string {
+  const assessment = assessRun(state);
+  const ending = state.ending ?? 'subsistence';
+  const title: Record<NonNullable<RunState['ending']>, string> = {
+    bankrupt: '风雪前，现金先见底',
+    collapse: '草场需要一季休息',
+    subsistence: '牧场在风雪里守住了火种',
+    'well-off': '草棚里留下了余粮',
+    cooperative: '风雪过去，牛羊安稳越冬',
+  };
+  const copy: Record<NonNullable<RunState['ending']>, string> = {
+    bankrupt: '现金的余量比想象中更早成为了这局的天气。',
+    collapse: '这一局提醒你，草场也需要被照料和等待。',
+    subsistence: '没有完美答案，但每一次取舍都留下了痕迹。',
+    'well-off': '你把现金、草场和存栏都带到了下一季的门口。',
+    cooperative: '这片高原把你的耐心、取舍和照料都记了下来。',
+  };
+  const scores = [['经营', assessment.economy, 40], ['生态', assessment.ecology, 60], ['健康', assessment.health, 70]] as const;
+  const trail = (state.tracking?.weeks ?? []).map(week => ({ spring: '春', summer: '夏', autumn: '秋', winter: '冬' }[week.season])).join(' · ');
+  return `<section class="outcome-postcard" aria-label="牧场明信片">
+    <div class="outcome-postcard-top"><span>牧云 · ${state.scenario === 'winter-challenge-v1' ? '越冬挑战' : '四季经营'}</span><span>seed ${state.seed}</span></div>
+    <h3>${title[ending]}</h3><p>${copy[ending]}</p>
+    <div class="season-trail" aria-label="走过的季节">${trail || '春 · 夏 · 秋 · 冬'}</div>
+    <div class="outcome-bars">${scores.map(([label, value, goal]) => `<div class="outcome-bar" style="--outcome-score:${Math.max(0, Math.min(100, value))}%"><div><span>${label}</span><b>${goalScore(label === '经营' ? 'economy' : label === '生态' ? 'ecology' : 'health', value)}</b></div><i aria-hidden="true"></i><small>目标 ${goal}</small></div>`).join('')}</div>
+    <p class="outcome-postcard-foot">${assessment.eligible ? '最高成果已达成 · 这片牧场可以继续讲下一个故事。' : '下一次可以只改一个变量，再看看哪一周改变了结局。'}</p>
+  </section>`;
+}
+
 export function openResultPanel(): void {
   let job: SimulationJob<PolicyComparison> | undefined;
   const state = gameState.toData().run;
+  audio.unlock();
+  audio.playSfx?.(state.ending === 'cooperative' || state.ending === 'well-off' ? 'win' : 'lose');
   const scenario = state.scenario ?? 'year';
   const challenge = scenario === 'winter-challenge-v1';
   const continuation = state.tracking?.provenance === 'continued';
@@ -78,6 +110,7 @@ export function openResultPanel(): void {
       ${shareText ? `<div class="challenge-share"><button class="pixel-btn" type="button" id="challenge-copy">复制战报与挑战链接</button>
         <span id="challenge-copy-status" role="status">只分享本次成绩，不含存档。</span>
         <textarea hidden readonly id="challenge-text" aria-label="可手动复制的挑战战报" rows="4"></textarea></div>` : ''}
+      ${outcomePostcard(state)}
       ${assessmentMarkup(state)}
       <section class="panel-section"><h3>季末使命</h3>${objectiveMarkup(state)}</section>
       <section class="panel-section"><h3>逐周记录</h3>${weekHistoryMarkup(state)}</section>

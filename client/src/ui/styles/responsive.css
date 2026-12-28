@@ -101,3 +101,26 @@
   .title-copy { font-size: 14px; }
   .title-footer { display: none; }
 }
+
+@media (max-width: 1100px) {
+  .hud-quick-bar { gap: 8px; width: min(920px, calc(100vw - 24px)); }
+  .quick-nav button { padding-inline: 6px; }
+  .quick-metrics { gap: 12px; }
+}
+@media (max-width: 900px), (max-height: 560px) {
+  .hud-quick-bar { top: max(8px, env(safe-area-inset-top)); min-height: 42px; padding: 4px 7px; }
+  .quick-week { min-width: 76px; padding-inline: 5px; }
+  .quick-week b { font-size: 13px; }
+  .quick-metrics { gap: 9px; }
+  .quick-metric small { font-size: 8px; }
+  .quick-metric b { font-size: 11px; }
+  .quick-nav button { min-height: 30px; padding-inline: 5px; font-size: 10px; }
+  .quick-end { min-height: 30px; padding-inline: 8px; font-size: 10px; }
+}
+@media (max-width: 700px) {
+  .hud-quick-bar { width: calc(100vw - 16px); overflow-x: auto; justify-content: flex-start; }
+  .quick-metrics { flex: 0 0 auto; }
+  .quick-nav { display: none; }
+  .quick-end { margin-left: auto; }
+  .modal-context { gap: 6px 10px; margin-bottom: 12px; }
+}

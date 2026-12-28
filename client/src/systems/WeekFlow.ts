@@ -6,6 +6,8 @@ import { openResultPanel } from '../ui/panels/result';
 import { escapeHtml, pendingEventFlag, pendingEventForRun, ranchSnapshot } from '../ui/ranchView';
 import { statRow, yuan } from '../ui/panels/shared';
 import { actionLimit } from '../sim/rules';
+import { assessRun } from '../sim/assessment';
+import { audio } from './AudioManager';
 import { INCOMPLETE_WEEK_ATTRIBUTION, recordedWeekAttributions } from '../ui/attribution';
 
 /** Confirm the forecast first; a second deliberate click performs the week step. */
@@ -17,6 +19,8 @@ export function endWeekFlow(): void {
 
   const pending = pendingEventForRun(gameState.run);
   if (pending) {
+    audio.unlock();
+    audio.playSfx?.('hit');
     openEventPanel(pending);
     return;
   }
@@ -49,8 +53,10 @@ export function endWeekFlow(): void {
 function settleWeek(): void {
   const before = gameState.toData().run;
   const previousView = ranchSnapshot(before);
+  audio.unlock();
   gameState.endWeek();
   const after = gameState.run;
+  audio.playSfx?.(after.ended ? (assessRun(after).eligible ? 'win' : 'lose') : 'bell');
   const view = ranchSnapshot(after);
   const card = gameState.ended ? null : gameState.weekEvent();
   if (card) gameState.setFlag(pendingEventFlag(after.week, card.id));

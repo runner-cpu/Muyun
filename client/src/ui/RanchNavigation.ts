@@ -16,9 +16,10 @@ const PANELS: Record<string, () => void> = {
 export function bindRanchNavigation(): () => void {
   const abort = new AbortController();
   const options = { signal: abort.signal };
-  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-panel]')) {
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-panel], [data-quick-panel]')) {
     button.addEventListener('click', () => {
-      if (!ui.isBlocking()) { closeHudSection('tools'); PANELS[button.dataset.panel!]?.(); }
+      const panel = button.dataset.panel ?? button.dataset.quickPanel;
+      if (!ui.isBlocking()) { closeHudSection('tools'); PANELS[panel!]?.(); }
     }, options);
   }
   for (const id of ['btn-overview', 'btn-overview-top']) {

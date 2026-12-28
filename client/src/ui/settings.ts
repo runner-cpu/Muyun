@@ -44,7 +44,8 @@ export function openSettingsPanel(ui: UIManager): void {
     }
   };
   music.addEventListener('input', apply);
-  sfx.addEventListener('input', apply);
+  let lastSfxPreview = 0;
+  sfx.addEventListener('input', () => { apply(); const now = performance.now(); if (now - lastSfxPreview > 120) { lastSfxPreview = now; audio.unlock(); audio.playSfx?.('blip'); } });
   muted.addEventListener('change', apply);
   theme.addEventListener('change', () => {
     if (theme.value === 'system') delete document.documentElement.dataset.theme;

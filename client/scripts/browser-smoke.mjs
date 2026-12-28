@@ -50,6 +50,8 @@ try {
   };
   await page.goto(`${base}?ref=demo#tutorial`);
   await el('#tutorial-graze').waitFor();
+  await el('#tutorial-journey').waitFor();
+  assert.equal(await el('.tutorial-journey-step').count(), 3);
   assert.equal(page.url(), `${base}?ref=demo`);
   await esc();
   await page.goto(`${base}?ref=demo#untouched`);
@@ -122,6 +124,9 @@ try {
   assert.deepEqual(await save(), year);
   await click('#challenge-start');
   await el('#app[data-playing=true]').waitFor();
+  await el('#hud-quick-bar').waitFor();
+  assert.ok(await el('#hud-quick-money').innerText());
+  assert.ok(await el('#hud-quick-actions').innerText());
   if (await el('#onboarding-skip').isVisible()) await click('#onboarding-skip');
   const untouched = await winter();
   await click('#hud-note > summary');
@@ -146,6 +151,8 @@ try {
     assert.equal(before.week, week);
     await page.keyboard.press('3');
     await el('#custom-hay-kg').waitFor();
+    assert.ok(await el('.modal-context').innerText());
+    assert.match(await el('.modal-context').innerText(), /现金/);
     if (await el('#fill-hay-gap').isVisible()) {
       const quantity = Number(await el('#fill-hay-gap').getAttribute('data-kg'));
       await click('#fill-hay-gap');
@@ -186,6 +193,8 @@ try {
   assert.ok(purchases > 0);
   await el('#challenge-copy').waitFor();
   await click('#result-asset-changes > summary');
+  await el('.outcome-postcard').waitFor();
+  assert.equal(await el('.outcome-bar').count(), 3);
   await shot('result');
   assert.equal(await el('.asset-changes dd').count(), 3);
   const time = el('.history-trends select');

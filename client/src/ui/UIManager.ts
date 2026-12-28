@@ -1,15 +1,19 @@
 import { bus } from '../core/emitter';
+import { gameState } from '../core/GameState';
+import { ranchSnapshot } from './ranchView';
 import { DialogueBox } from './dialoguebox';
 import { renderHud } from './HudView';
 import { openSettingsPanel, restoreTheme } from './settings';
 import { openGuidePanel } from './panels/guide';
 import { closeHudSection } from './HudLayout';
+import { actionLimit } from '../sim/rules';
 
 interface ModalOptions {
   title: string;
   subtitle?: string;
   body: string;
   closable?: boolean;
+  context?: boolean;
   onClose?: () => void;
 }
 
@@ -30,6 +34,7 @@ export class UIManager {
   private hud = document.getElementById('hud')!;
   private prompt = document.getElementById('prompt')!;
   private promptText = document.getElementById('prompt-text')!;
+  private juiceRoot = document.getElementById('juice-root')!;
   private toastRoot = document.getElementById('toast-root')!;
   private toastHome = this.toastRoot.parentElement!;
   private modalRoot = document.getElementById('modal-root')!;
@@ -49,7 +54,8 @@ export class UIManager {
     document.getElementById('btn-continue-winter')?.addEventListener('click', () => this.onContinueWinter?.());
     document.getElementById('btn-title-settings')?.addEventListener('click', () => this.openSettings());
     document.getElementById('btn-settings')?.addEventListener('click', () => this.openSettings());
-    document.getElementById('btn-end-week')?.addEventListener('click', () => { if (!this.isBlocking()) { closeHudSection('turn'); this.onEndWeek?.(); } });
+    for (const id of ['btn-end-week', 'btn-quick-end-week']) document.getElementById(id)?.addEventListener('click', () => { if (!this.isBlocking()) { closeHudSection('turn'); this.onEndWeek?.(); } });
+    document.getElementById('btn-quick-overview')?.addEventListener('click', () => document.getElementById('btn-overview-top')?.click());
     document.getElementById('btn-guide')?.addEventListener('click', () => { if (!this.isBlocking()) openGuidePanel(); });
     this.modalRoot.querySelector('.modal-backdrop')?.addEventListener('click', () => this.closeModal());
     this.modalCard.addEventListener('keydown', this.onModalKeyDown);
@@ -61,7 +67,7 @@ export class UIManager {
 
   showLoading(): void { this.loading.classList.remove('hidden'); }
   setLoading(progress: number, text?: string): void {
-    this.loadingFill.style.width = `${Math.max(0, Math.min(1, progress)) * 100}%`;
+    this.loadingFill.style.transform = `scaleX(${Math.max(0, Math.min(1, progress))})`;
     this.loadingFill.parentElement?.setAttribute('aria-valuenow', String(Math.round(Math.max(0, Math.min(1, progress)) * 100)));
     if (text) this.loadingText.textContent = text;
   }
@@ -97,6 +103,15 @@ export class UIManager {
   }
   hidePrompt(): void { this.prompt.classList.add('hidden'); }
 
+  floatFeedback(text: string, tone: '' | 'good' | 'bad' | 'gold' = 'good'): void {
+    const el = document.createElement('div');
+    el.className = `juice-feedback ${tone}`.trim();
+    el.textContent = text;
+    el.style.setProperty('--juice-drift', `${Math.round((Math.random() - 0.5) * 90)}px`);
+    this.juiceRoot.appendChild(el);
+    window.setTimeout(() => el.remove(), 1250);
+  }
+
   toast(text: string, tone: '' | 'good' | 'bad' | 'gold' = '', duration = 1900): void {
     const el = document.createElement('div');
     el.className = `toast ${tone}`.trim();
@@ -123,6 +138,7 @@ export class UIManager {
         <div><h2 id="modal-title">${options.title}</h2>${options.subtitle ? `<p>${options.subtitle}</p>` : ''}</div>
         ${this.modalClosable ? '<button class="modal-close" aria-label="关闭">×</button>' : ''}
       </div>
+      ${options.context === false ? '' : '<div class="modal-context" aria-label="当前牧场状态"><span>现金 <b id="modal-money">—</b></span><span>干草 <b id="modal-hay">—</b></span><span>缺口 <b id="modal-gap">—</b></span><span>行动 <b id="modal-actions">—</b></span></div>'}
       <div class="modal-feedback"></div>
       <div class="modal-body">${options.body}</div>`;
     this.modalCard.querySelector('.modal-feedback')?.appendChild(this.toastRoot);
@@ -131,8 +147,25 @@ export class UIManager {
     this.title.inert = true;
     this.modalCard.scrollTop = 0;
     this.modalCard.focus({ preventScroll: true });
+    this.refreshModalContext();
     this.modalCard.querySelector('.modal-close')?.addEventListener('click', () => this.closeModal());
     return this.modalCard.querySelector('.modal-body') as HTMLElement;
+  }
+
+  refreshModalContext(): void {
+    if (!this.isModalOpen()) return;
+    const money = document.getElementById('modal-money');
+    const hay = document.getElementById('modal-hay');
+    const gap = document.getElementById('modal-gap');
+    const actions = document.getElementById('modal-actions');
+    if (!money || !hay || !gap || !actions) return;
+    const snapshot = ranchSnapshot(gameState.run);
+    const format = (value: number): string => Math.ceil(value).toLocaleString('zh-CN');
+    money.textContent = `¥${format(gameState.money)}`;
+    hay.textContent = `${format(gameState.hayKg)} kg`;
+    gap.textContent = snapshot.feedGapKg > 0 ? `${format(snapshot.feedGapKg)} kg` : '已齐';
+    gap.classList.toggle('bad', snapshot.feedGapKg > 0);
+    actions.textContent = `${gameState.actionsLeft}/${actionLimit(gameState.run)}`;
   }
 
   closeModal(force = false): void {

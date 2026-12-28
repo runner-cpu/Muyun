@@ -56,6 +56,11 @@ document.addEventListener('visibilitychange', () => {
 });
 
 audio.setSettings(gameState.settings);
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    void navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => undefined);
+  }, { once: true });
+}
 // Debug handles for smoke tests and future tooling.
 (window as unknown as { __MUYUN__: Phaser.Game }).__MUYUN__ = game;
 (window as unknown as { __MUYUN_STATE__: typeof gameState }).__MUYUN_STATE__ = gameState;
