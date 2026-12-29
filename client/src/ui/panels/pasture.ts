@@ -11,7 +11,7 @@ import { ranchSnapshot } from '../ranchView';
 
 export function openPasturePanel(focusCellId?: string): void {
   let focus = focusCellId;
-  const root = ui.openModal({ title: '草场安排', subtitle: '四块草场，每区每周选择一次：放牧、收草，或留出恢复时间。', body: '' });
+  const root = ui.openModal({ title: '草场安排', subtitle: '四块草场，每区每周选择一次：放牧、收草，或留出恢复时间。', panel: 'pasture', layout: 'side', body: '' });
 
   const render = (): void => {
     const state = gameState.run;

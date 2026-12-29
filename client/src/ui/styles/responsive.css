@@ -120,7 +120,9 @@
 @media (max-width: 700px) {
   .hud-quick-bar { width: calc(100vw - 16px); overflow-x: auto; justify-content: flex-start; }
   .quick-metrics { flex: 0 0 auto; }
-  .quick-nav { display: none; }
+  .quick-nav, .quick-pips, .quick-hide { display: none; }
   .quick-end { margin-left: auto; }
   .modal-context { gap: 6px 10px; margin-bottom: 12px; }
+  .modal-tabs { gap: 4px; }
+  .modal-tabs button { padding: 4px 8px; font-size: 11px; }
 }

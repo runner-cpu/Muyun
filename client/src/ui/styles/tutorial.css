@@ -10,7 +10,7 @@
 .tutorial-action-note { width: 100%; color: var(--muted); font-size: 11px; }
 .tutorial-scope { color: var(--muted); font-size: 11px; line-height: 1.7; }
 .tutorial-review-title { font-size: 18px; margin: 0 0 12px; }
-.tutorial-invitation { position: absolute; top: max(78px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); width: min(450px, calc(100% - 48px)); padding: 14px 18px; background: var(--panel-solid); color: var(--cream); box-shadow: var(--shadow); pointer-events: auto; }
+.tutorial-invitation { position: absolute; top: calc(var(--hud-top, 76px) + 6px); left: 50%; transform: translateX(-50%); width: min(450px, calc(100% - 48px)); padding: 14px 18px; background: var(--panel-solid); color: var(--cream); box-shadow: var(--shadow); pointer-events: auto; }
 .tutorial-invitation p { margin: 0 0 10px; font-size: 14px; font-weight: 700; }
 .tutorial-invitation p span { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; font-weight: 400; }
 .tutorial-invitation > div { display: flex; gap: 8px; }

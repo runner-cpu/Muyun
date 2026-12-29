@@ -147,3 +147,9 @@
 .outcome-bar small { color: #b9cbb2; font-size: 10px; }
 .outcome-postcard-foot { position: relative; z-index: 1; margin-top: 16px !important; margin-bottom: 0 !important; color: #f1e5bf !important; font-size: 12px; }
 @media (max-width: 600px) { .outcome-bars { grid-template-columns: 1fr; gap: 8px; } .outcome-postcard { padding: 16px; } .outcome-postcard h3 { font-size: 22px; } }
+.experiment-step-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.experiment-step-head > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; min-width: 0; }
+.step-goto-btn { flex: 0 0 auto; }
+.outcome-turning-point { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 14px; margin-top: 14px; padding: 9px 12px; background: rgb(8 29 19 / 34%); border-left: 3px solid #f1d695; font-size: 12px; }
+.outcome-turning-point span { color: #d9c894; font-size: 11px; }
+.outcome-turning-point strong { color: #f7f0d9; font-weight: 700; font-variant-numeric: tabular-nums; }

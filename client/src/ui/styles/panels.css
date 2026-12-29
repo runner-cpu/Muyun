@@ -97,3 +97,17 @@
 .modal-context span { white-space: nowrap; }
 .modal-context b { color: var(--cream); font-size: 12px; }
 .modal-context b.bad { color: var(--red); }
+.modal-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: -8px 0 14px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.modal-tabs button { min-height: 36px; padding: 5px 12px; border: 1px solid var(--line); border-radius: 2px; background: var(--field); color: var(--muted); font-size: 12px; font-weight: 600; }
+.modal-tabs button:hover { color: var(--cream); border-color: var(--muted); }
+.modal-tabs button[aria-current='page'] { background: var(--yellow); border-color: var(--yellow); color: #213b30; }
+.market-sell-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+.market-sell-head h3 { margin: 0; }
+.market-sort { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+.market-sort select { min-height: 36px; padding: 4px 10px; border: 1px solid var(--line); background: var(--field); color: var(--cream); }
+#hire[data-armed='true'] { background: var(--red); border-color: var(--red); color: #fff; }
+@media (min-width: 1024px) {
+  #modal-root.modal-side { justify-content: flex-end; align-items: stretch; padding: 14px 16px; }
+  #modal-root.modal-side .modal-backdrop { background: rgb(10 27 19 / 22%); }
+  #modal-root.modal-side .modal-card { width: min(620px, 52vw); max-height: calc(100dvh - 28px); margin: 0; }
+}

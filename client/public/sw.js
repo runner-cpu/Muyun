@@ -1,9 +1,11 @@
-const VERSION = 'muyun-pwa-20261214';
+const VERSION = 'muyun-pwa-20261229';
 const SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
   './icon.svg',
+  './icon-192.png',
+  './icon-512.png',
   './assets/art/plateau-title.webp',
   './assets/fonts/fusion-pixel-12px.woff2',
 ];

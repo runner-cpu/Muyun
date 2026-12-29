@@ -42,6 +42,7 @@ describe('周策略实验的可解释界面', () => {
       expect(markup).toContain('行动后即刻现金');
       expect(markup).toContain('若此时结算 · 现金');
       expect(markup).toContain('亲自执行');
+      expect(markup).toContain('data-step-goto=');
       expect(markup).toContain(plan.components.ecology.points.toFixed(2));
       expect(markup).toContain(plan.score.toFixed(2));
     }

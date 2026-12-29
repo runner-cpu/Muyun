@@ -10,6 +10,9 @@ import { escapeHtml } from './shared';
 import { experimentMarkup, experimentPlanMarkup, isPlanningProfile } from './strategyView';
 import { openTechPanel } from './tech';
 import { openReservePanel } from './reserves';
+import { openPasturePanel } from './pasture';
+import { openMarketPanel } from './market';
+import { openHerdPanel } from './herd';
 
 interface StrategyDraft { input: string; experiment: WeekExperiment; profile: PlanningProfile }
 
@@ -53,6 +56,15 @@ export function openStrategyPanel(onBack?: () => void, draft?: StrategyDraft): v
         cached!.profile = selected;
         const radio = output.querySelector<HTMLInputElement>(`input[value="${selected}"]`);
         if (radio) radio.checked = true;
+        for (const btn of Array.from(detail.querySelectorAll<HTMLButtonElement>('[data-step-goto]'))) {
+          btn.addEventListener('click', () => {
+            const target = btn.dataset.stepGoto;
+            if (target === 'pasture') openPasturePanel(btn.dataset.stepCell || undefined);
+            else if (target === 'market') openMarketPanel(btn.dataset.stepKg ? Number(btn.dataset.stepKg) : undefined);
+            else if (target === 'herd') openHerdPanel();
+            else if (target === 'tech') openTechPanel();
+          });
+        }
       }
     };
     selectPlan(profile);

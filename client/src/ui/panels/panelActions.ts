@@ -2,6 +2,7 @@ import { gameState } from '../../core/GameState';
 import type { Action } from '../../sim/types';
 import { saveSystem } from '../../systems/SaveSystem';
 import { audio } from '../../systems/AudioManager';
+import { bus } from '../../core/emitter';
 
 export { actionStatus } from '../../sim/rules';
 import { actionStatus } from '../../sim/rules';
@@ -42,7 +43,9 @@ export function actFromPanel(action: Action, feedback: Feedback, refresh: () => 
   const tone = result?.tone === 'bad' ? 'bad' : 'good';
   audio.playSfx?.(sfxForAction(action));
   feedback.toast(result?.text ?? '经营操作已完成。', tone);
-  feedback.floatFeedback?.(`${labelForAction(action)} · 完成`, tone);
+  const summary = `${labelForAction(action)} · 完成`;
+  feedback.floatFeedback?.(summary, tone);
+  bus.emit('ranch:feedback', { action, label: summary, tone });
   if (!saveSystem.save(gameState.toData())) feedback.toast('操作已完成，但浏览器未能保存。请检查存储权限。', 'bad', 3600);
   const focused = typeof document === 'undefined' ? null : document.activeElement as HTMLElement | null;
   const modal = focused?.closest<HTMLElement>('[role="dialog"]');

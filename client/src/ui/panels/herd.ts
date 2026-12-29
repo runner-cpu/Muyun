@@ -15,7 +15,7 @@ import { sampleSceneAnimals } from '../../world/sceneState';
 export function openHerdPanel(): void {
   let filter: AnimalFilter = 'all';
   let page = 0;
-  const root = ui.openModal({ title: '畜群', subtitle: '查看每一头牲畜，安排治疗与繁育。', body: '' });
+  const root = ui.openModal({ title: '畜群', subtitle: '查看每一头牲畜，安排治疗与繁育。', panel: 'herd', layout: 'side', body: '' });
 
   const render = (): void => {
     const state = gameState.run;
@@ -52,7 +52,7 @@ export function openHerdPanel(): void {
         ${actionControl(state, { kind: 'vet' }, '请兽医', 'id="panel-vet"', `1 行动点，治疗 ${sick} 头，费用 ¥${vetCost(sick)}`)}
         ${actionControl(state, { kind: 'breed' }, '安排配种', 'id="panel-breed"', `1 行动点，${eligible} 头母畜符合条件，不花现金`)}
       </div>
-      ${animalFilters(herd, filter, list)}
+      ${animalFilters(herd, filter, list, true)}
       ${list.items.length ? `<div class="table-wrap" role="region" aria-label="牲畜个体档案，可横向滚动" tabindex="0"><table class="data-table" aria-label="牲畜个体档案">
         <thead><tr><th scope="col">耳标 / 档案</th><th scope="col">种类</th><th scope="col">性别</th><th scope="col">体重</th><th scope="col">体况</th><th scope="col">状态</th></tr></thead>
         <tbody>${rows}</tbody></table></div>` : '<div class="empty-state"><h3>暂无牲畜</h3><p>可切换种类查看，已有牲畜的出售与死亡会同步到这里。</p></div>'}

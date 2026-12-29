@@ -52,4 +52,4 @@ kbd { font: 11px/1.3 system-ui, sans-serif; border: 1px solid currentColor; padd
 .danger-text, .log-bad { color: var(--red); }
 .log-good { color: var(--green); }
 .log-info { color: var(--cream); }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-property: color, background-color, border-color, opacity !important; scroll-behavior: auto !important; } }

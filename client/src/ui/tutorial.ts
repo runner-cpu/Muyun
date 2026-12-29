@@ -39,11 +39,11 @@ export function openTutorialWeek(): void {
       ${figures(view.needKg, view.availableKg, view.gapKg)}
       <p class="tutorial-hint" role="status">${hint}</p>
       <div class="tutorial-actions">
-        <div><button type="button" class="pixel-btn" id="tutorial-graze" ${graze.reason ? 'disabled' : ''}>放牧 P1</button><span class="tutorial-action-note">${escapeHtml(graze.reason ?? '使用 1 个行动点，不花现金')}</span></div>
-        <div><label for="tutorial-quantity" class="tutorial-buy-label">购草数量</label><select id="tutorial-quantity"><option value="${purchaseKg}">${view.topUpKg ? `按缺口补 ${kg(purchaseKg)}` : `固定 ${kg(view.fixedBuyKg)}`}</option>${purchaseKg !== view.fixedBuyKg ? `<option value="${view.fixedBuyKg}">固定 ${kg(view.fixedBuyKg)}</option>` : ''}</select><button type="button" class="pixel-btn" id="tutorial-buy" ${purchase.reason ? 'disabled' : ''}>购草 · ${yuan(purchase.cost)}</button><span class="tutorial-action-note" id="tutorial-buy-note">${escapeHtml(purchase.reason ?? `使用 1 个行动点；现有现金 ${yuan(view.cash)}`)}</span></div>
+        <div><button type="button" class="pixel-btn ${view.grazedKg === 0 && !graze.reason ? 'primary' : ''}" id="tutorial-graze" ${graze.reason ? 'disabled' : ''}>放牧 P1</button><span class="tutorial-action-note">${escapeHtml(graze.reason ?? '使用 1 个行动点，不花现金')}</span></div>
+        <div><label for="tutorial-quantity" class="tutorial-buy-label">购草数量</label><select id="tutorial-quantity"><option value="${purchaseKg}">${view.topUpKg ? `按缺口补 ${kg(purchaseKg)}` : `固定 ${kg(view.fixedBuyKg)}`}</option>${purchaseKg !== view.fixedBuyKg ? `<option value="${view.fixedBuyKg}">固定 ${kg(view.fixedBuyKg)}</option>` : ''}</select><button type="button" class="pixel-btn ${view.grazedKg > 0 && view.gapKg > 0 && !purchase.reason ? 'primary' : ''}" id="tutorial-buy" ${purchase.reason ? 'disabled' : ''}>购草 · ${yuan(purchase.cost)}</button><span class="tutorial-action-note" id="tutorial-buy-note">${escapeHtml(purchase.reason ?? `使用 1 个行动点；现有现金 ${yuan(view.cash)}`)}</span></div>
       </div>
       <p class="tutorial-scope">本周可用行动 ${view.actionsLeft} / 2。仅开放 P1；P2–P4 本周未开放。<br>本练习只运行原模型的确定性饲喂结算，无雇工、设备或随机事件；正式经营还有四季与健康风险。</p>
-      <div class="modal-actions"><button type="button" class="pixel-btn primary" id="tutorial-settle">结束教学周</button></div>
+      <div class="modal-actions"><button type="button" class="pixel-btn ${view.gapKg === 0 || view.actionsLeft === 0 ? 'primary' : ''}" id="tutorial-settle">结束教学周</button></div>
     </section>`;
     const select = host.querySelector<HTMLSelectElement>('#tutorial-quantity')!;
     const buy = host.querySelector<HTMLButtonElement>('#tutorial-buy')!;

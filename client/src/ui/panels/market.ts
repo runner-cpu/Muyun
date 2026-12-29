@@ -41,13 +41,22 @@ export function salePreview(state: RunState, id: string) {
   };
 }
 
-export function openMarketPanel(): void {
+type MarketSort = 'price' | 'bcs' | 'weight';
+
+export function openMarketPanel(initialHayKg?: number): void {
   let filter: AnimalFilter = 'all';
+  let sort: MarketSort = 'price';
   let page = 0;
-  let hayInput = '100';
+  let hireArmed = false;
+  const initialBudget = feedBudget(gameState.run);
+  const suggested = initialHayKg && initialHayKg > 0
+    ? Math.round(initialHayKg)
+    : initialBudget.safeKg > 0 ? initialBudget.safeKg
+      : initialBudget.gapKg > 0 ? Math.ceil(initialBudget.gapKg) : 200;
+  let hayInput = String(suggested);
   let root: HTMLElement;
   const mount = (): void => {
-    root = ui.openModal({ title: '集市', subtitle: '补充草料、安排人手，或出售牲畜回笼现金。', body: '' });
+    root = ui.openModal({ title: '集市', subtitle: '补充草料、安排人手，或出售牲畜回笼现金。', panel: 'market', body: '' });
     render();
   };
 
@@ -59,7 +68,9 @@ export function openMarketPanel(): void {
     const preset = (quantity: number) => actionControl(state, { kind: 'buy-hay', kg: quantity },
       `买草 ${quantity} kg`, `id="buy-${quantity}"`, hayQuoteText(state, customHayQuote(state, String(quantity))));
     const herd = state.animals.filter((animal) => animal.alive)
-      .sort((a, b) => animalPrice(b, state.season) - animalPrice(a, state.season));
+      .sort((a, b) => sort === 'bcs' ? a.bcs - b.bcs
+        : sort === 'weight' ? b.weightKg - a.weightKg
+          : animalPrice(b, state.season) - animalPrice(a, state.season));
     const list = animalPage(herd, filter, page);
     page = list.page;
     const rows = list.items.map((animal) => {
@@ -98,12 +109,12 @@ export function openMarketPanel(): void {
         <div class="modal-actions panel-actions market-presets">
           ${preset(200)}
           ${preset(500)}
-          ${actionControl(state, { kind: 'hire' }, '雇一名帮工', 'id="hire"', `1 行动点，费用 ${yuan(HIRE_COST)}。下周行动上限 ${actionLimit({ labor: state.labor + 1 })} 点，每周增加 ${yuan(LABOUR_WEEKLY)} 人工费`)}
+          ${actionControl(state, { kind: 'hire' }, hireArmed ? `确认雇工（${yuan(HIRE_COST)}）` : '雇一名帮工', `id="hire" data-armed="${hireArmed}"`, hireArmed ? `再次点击确认：立即扣 ${yuan(HIRE_COST)}，此后每周增加 ${yuan(LABOUR_WEEKLY)} 人工费` : `1 行动点，费用 ${yuan(HIRE_COST)}。下周行动上限 ${actionLimit({ labor: state.labor + 1 })} 点，每周增加 ${yuan(LABOUR_WEEKLY)} 人工费`)}
         </div>
         <div class="reserve-market-link"><p class="modal-note">雇工与设备会持续扣费；出售会降低需草，也会减少距保留存栏下限的余量。</p><button type="button" class="pixel-btn tiny" id="market-reserves">先看三周储备账</button></div>
       </section>
-      <section class="panel-section"><h3>出售牲畜</h3>
-        <p class="modal-note">按估价从高到低排列。选择一头查看交易明细，确认后离栏，每头消耗 1 行动点。</p>
+      <section class="panel-section"><div class="market-sell-head"><h3>出售牲畜</h3><label class="market-sort"><span>排序</span><select id="market-sort"><option value="price" ${sort === 'price' ? 'selected' : ''}>估价从高到低</option><option value="bcs" ${sort === 'bcs' ? 'selected' : ''}>体况从低到高</option><option value="weight" ${sort === 'weight' ? 'selected' : ''}>体重从重到轻</option></select></label></div>
+        <p class="modal-note">选择一头查看交易明细，确认后离栏，每头消耗 1 行动点。</p>
         ${animalFilters(herd, filter, list)}
         ${list.items.length ? `<div class="table-wrap" role="region" aria-label="牲畜报价，可横向滚动" tabindex="0"><table class="data-table" aria-label="可出售的牲畜">
           <thead><tr><th scope="col">耳标</th><th scope="col">种类与性别</th><th scope="col">体重</th><th scope="col">体况</th><th scope="col">估价</th><th scope="col">操作</th></tr></thead>
@@ -117,7 +128,22 @@ export function openMarketPanel(): void {
     });
     root.querySelector('#buy-200')?.addEventListener('click', () => actFromPanel({ kind: 'buy-hay', kg: 200 }, ui, render));
     root.querySelector('#buy-500')?.addEventListener('click', () => actFromPanel({ kind: 'buy-hay', kg: 500 }, ui, render));
-    root.querySelector('#hire')?.addEventListener('click', () => actFromPanel({ kind: 'hire' }, ui, render));
+    root.querySelector('#hire')?.addEventListener('click', () => {
+      if (!hireArmed) {
+        hireArmed = true;
+        render();
+        root.querySelector<HTMLButtonElement>('#hire')?.focus({ preventScroll: true });
+        return;
+      }
+      hireArmed = false;
+      actFromPanel({ kind: 'hire' }, ui, render);
+    });
+    root.querySelector<HTMLSelectElement>('#market-sort')?.addEventListener('change', (event) => {
+      const next = (event.target as HTMLSelectElement).value as MarketSort;
+      sort = next === 'bcs' || next === 'weight' ? next : 'price';
+      page = 0;
+      render();
+    });
     root.querySelector('#market-reserves')?.addEventListener('click', () => openReservePanel(() => {
       mount();
       root.querySelector<HTMLButtonElement>('#market-reserves')?.focus({ preventScroll: true });

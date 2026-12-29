@@ -7,7 +7,7 @@ import { actionControl, escapeHtml, panelStatus, percent, yuan } from './shared'
 import { openStrategyPanel } from './strategy';
 
 export function openTechPanel(): void {
-  const root = ui.openModal({ title: '科技服务', subtitle: '了解实际效果与持续成本，再决定是否投入。', body: '' });
+  const root = ui.openModal({ title: '科技服务', subtitle: '了解实际效果与持续成本，再决定是否投入。', panel: 'tech', body: '' });
 
   const render = (): void => {
     const expanded = new Set(Array.from(root.querySelectorAll<HTMLDetailsElement>('[data-tech-detail][open]'))

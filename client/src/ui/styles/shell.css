@@ -42,6 +42,15 @@
 .quick-nav button { min-height: 34px; padding: 5px 9px; border: 1px solid transparent; background: transparent; color: var(--hud-muted); font-size: 11px; }
 .quick-nav button:hover, .quick-nav button:focus-visible { border-color: var(--focus); background: var(--hud-raised); color: var(--hud-text); }
 .quick-end { min-height: 34px; padding: 6px 12px; white-space: nowrap; font-size: 11px; }
+.quick-hide { min-height: 34px; padding: 5px 8px; border: 1px solid var(--hud-line); background: transparent; color: var(--hud-muted); font-size: 11px; white-space: nowrap; }
+.quick-hide:hover, .quick-hide:focus-visible { border-color: var(--focus); background: var(--hud-raised); color: var(--hud-text); }
+.quick-pips { display: inline-flex; gap: 3px; margin-right: 5px; vertical-align: middle; }
+.quick-pips i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--hud-line); }
+.quick-pips i.on { background: var(--yellow); }
+.quick-sick-badge { display: inline-block; margin-left: 4px; padding: 0 4px; border-radius: 2px; background: rgb(255 192 165 / 22%); color: var(--red); font-size: 9px; font-weight: 700; vertical-align: middle; }
+.hud-show-btn { position: absolute; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); z-index: 6; min-height: 36px; padding: 6px 12px; border: 1px solid rgb(225 204 147 / 45%); background: rgb(24 52 39 / 86%); color: var(--hud-text); font-size: 11px; backdrop-filter: blur(6px); }
+.hud-show-btn:hover, .hud-show-btn:focus-visible { border-color: var(--yellow); background: var(--hud-raised); }
+#hud[data-hud-hidden='true'] > :not(#btn-hud-show):not(#juice-root) { opacity: 0; pointer-events: none; visibility: hidden; }
 .juice-feedback { position: absolute; left: 50%; top: 42%; z-index: var(--layer-toast); pointer-events: none; color: var(--hud-text); text-shadow: 0 2px 0 rgb(12 35 25 / 78%); font: 18px/1.2 var(--display); transform: translateX(calc(-50% + var(--juice-drift, 0px))); animation: juice-rise 1.15s ease-out both; }
 .juice-feedback.good, .juice-feedback.gold { color: var(--yellow); }
 .juice-feedback.bad { color: var(--red); }

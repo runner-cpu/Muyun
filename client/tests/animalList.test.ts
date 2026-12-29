@@ -36,4 +36,17 @@ describe('牲畜筛选与分页', () => {
     expect(animalPage([], 'all', 9)).toEqual({ items: [], page: 0, pageCount: 1, total: 0, first: 0, last: 0 });
     expect(animalPage(createRun(31).animals, 'yak', -1).page).toBe(0);
   });
+
+  it('支持按健康、偏瘦和孕母筛选，并排除离栏个体', () => {
+    const animals = createRun(31).animals;
+    animals[0].health = 'sick';
+    animals[1].health = 'subclinical';
+    animals[2].bcs = 2.1;
+    animals[3].pregnant = true;
+    animals[4].health = 'sick';
+    animals[4].alive = false;
+    expect(animalPage(animals, 'sick', 0).items.map(a => a.id)).toEqual([animals[0].id, animals[1].id]);
+    expect(animalPage(animals, 'thin', 0).items.some(a => a.id === animals[2].id)).toBe(true);
+    expect(animalPage(animals, 'pregnant', 0).items.some(a => a.id === animals[3].id)).toBe(true);
+  });
 });

@@ -8,14 +8,26 @@ import { openGuidePanel } from './panels/guide';
 import { closeHudSection } from './HudLayout';
 import { actionLimit } from '../sim/rules';
 
+export type RanchPanelId = 'overview' | 'herd' | 'pasture' | 'market' | 'tech';
+
 interface ModalOptions {
   title: string;
   subtitle?: string;
   body: string;
   closable?: boolean;
   context?: boolean;
+  panel?: RanchPanelId;
+  layout?: 'dialog' | 'side';
   onClose?: () => void;
 }
+
+const MODAL_TABS: Array<[RanchPanelId, string]> = [
+  ['overview', '概览'],
+  ['herd', '畜群'],
+  ['pasture', '草场'],
+  ['market', '集市'],
+  ['tech', '科技'],
+];
 
 export class UIManager {
   readonly dialogue = new DialogueBox();
@@ -26,6 +38,7 @@ export class UIManager {
   onContinueWinter: (() => void) | null = null;
   onReturnTitle: (() => void) | null = null;
   onEndWeek: (() => void) | null = null;
+  onSwitchPanel: ((panel: RanchPanelId) => void) | null = null;
 
   private loading = document.getElementById('loading-screen')!;
   private loadingFill = document.getElementById('loading-fill')!;
@@ -56,6 +69,8 @@ export class UIManager {
     document.getElementById('btn-settings')?.addEventListener('click', () => this.openSettings());
     for (const id of ['btn-end-week', 'btn-quick-end-week']) document.getElementById(id)?.addEventListener('click', () => { if (!this.isBlocking()) { closeHudSection('turn'); this.onEndWeek?.(); } });
     document.getElementById('btn-quick-overview')?.addEventListener('click', () => document.getElementById('btn-overview-top')?.click());
+    document.getElementById('btn-hud-hide')?.addEventListener('click', () => this.setHudHidden(true));
+    document.getElementById('btn-hud-show')?.addEventListener('click', () => this.setHudHidden(false));
     document.getElementById('btn-guide')?.addEventListener('click', () => { if (!this.isBlocking()) openGuidePanel(); });
     this.modalRoot.querySelector('.modal-backdrop')?.addEventListener('click', () => this.closeModal());
     this.modalCard.addEventListener('keydown', this.onModalKeyDown);
@@ -90,7 +105,17 @@ export class UIManager {
   hideTitle(): void { this.title.classList.add('hidden'); }
 
   showHud(): void { this.hud.classList.remove('hidden'); document.getElementById('app')!.dataset.playing = 'true'; this.updateHud(); }
-  hideHud(): void { this.hud.classList.add('hidden'); }
+  hideHud(): void { this.setHudHidden(false); this.hud.classList.add('hidden'); }
+
+  setHudHidden(hidden: boolean): void {
+    if (hidden) this.hud.dataset.hudHidden = 'true';
+    else delete this.hud.dataset.hudHidden;
+    document.getElementById('btn-hud-show')?.classList.toggle('hidden', !hidden);
+  }
+
+  toggleHudHidden(): void {
+    this.setHudHidden(this.hud.dataset.hudHidden !== 'true');
+  }
 
   updateHud(): void {
     if (this.hud.classList.contains('hidden')) return;
@@ -133,15 +158,19 @@ export class UIManager {
     if (this.isModalOpen()) this.closeModal(true);
     this.modalClosable = options.closable ?? true;
     this.modalOnClose = options.onClose ?? null;
+    const tabsMarkup = options.panel ? `<nav class="modal-tabs" aria-label="切换牧场面板">${MODAL_TABS.map(([id, label]) =>
+      `<button type="button" data-modal-tab="${id}" ${id === options.panel ? 'aria-current="page"' : ''}>${label}</button>`).join('')}</nav>` : '';
     this.modalCard.innerHTML = `
       <div class="modal-head">
         <div><h2 id="modal-title">${options.title}</h2>${options.subtitle ? `<p>${options.subtitle}</p>` : ''}</div>
         ${this.modalClosable ? '<button class="modal-close" aria-label="关闭">×</button>' : ''}
       </div>
+      ${tabsMarkup}
       ${options.context === false ? '' : '<div class="modal-context" aria-label="当前牧场状态"><span>现金 <b id="modal-money">—</b></span><span>干草 <b id="modal-hay">—</b></span><span>缺口 <b id="modal-gap">—</b></span><span>行动 <b id="modal-actions">—</b></span></div>'}
       <div class="modal-feedback"></div>
       <div class="modal-body">${options.body}</div>`;
     this.modalCard.querySelector('.modal-feedback')?.appendChild(this.toastRoot);
+    this.modalRoot.classList.toggle('modal-side', options.layout === 'side');
     this.modalRoot.classList.remove('hidden');
     this.hud.inert = true;
     this.title.inert = true;
@@ -149,6 +178,12 @@ export class UIManager {
     this.modalCard.focus({ preventScroll: true });
     this.refreshModalContext();
     this.modalCard.querySelector('.modal-close')?.addEventListener('click', () => this.closeModal());
+    for (const tab of Array.from(this.modalCard.querySelectorAll<HTMLButtonElement>('[data-modal-tab]'))) {
+      tab.addEventListener('click', () => {
+        const target = tab.dataset.modalTab as RanchPanelId | undefined;
+        if (target && target !== options.panel) this.onSwitchPanel?.(target);
+      });
+    }
     return this.modalCard.querySelector('.modal-body') as HTMLElement;
   }
 
@@ -174,6 +209,7 @@ export class UIManager {
     // WebKit may keep focus on the hidden card until the next paint, swallowing a quick shortcut.
     const focused = document.activeElement;
     if (focused instanceof HTMLElement && this.modalCard.contains(focused)) focused.blur();
+    this.modalRoot.classList.remove('modal-side');
     this.modalRoot.classList.add('hidden');
     this.hud.inert = false;
     this.title.inert = false;

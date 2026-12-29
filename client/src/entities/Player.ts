@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { PLAYER_SPEED } from '../config';
 import type { Direction } from '../types';
+import { audio } from '../systems/AudioManager';
 
 const ROWS: Record<Direction, number> = { down: 0, left: 1, right: 2, up: 3 };
 
@@ -8,6 +9,7 @@ export class Player {
   readonly sprite: Phaser.Physics.Arcade.Sprite;
   private shadow: Phaser.GameObjects.Ellipse;
   private facing: Direction = 'down';
+  private lastStepAt = 0;
 
   constructor(scene: Phaser.Scene, x: number, y: number) {
     this.shadow = scene.add.ellipse(x, y + 14, 14, 5, 0x000000, 0.3).setDepth(8);
@@ -37,6 +39,11 @@ export class Player {
       if (Math.abs(vector.x) > Math.abs(vector.y)) this.facing = vector.x < 0 ? 'left' : 'right';
       else this.facing = vector.y < 0 ? 'up' : 'down';
       this.sprite.play(`walk-${this.facing}`, true);
+      const now = typeof performance !== 'undefined' ? performance.now() : 0;
+      if (now - this.lastStepAt > 340) {
+        this.lastStepAt = now;
+        audio.playSfx?.('step');
+      }
     }
     this.shadow.setPosition(this.sprite.x, this.sprite.y + 14);
     this.shadow.setDepth(8);

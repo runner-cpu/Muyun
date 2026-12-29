@@ -127,6 +127,13 @@ try {
   await el('#hud-quick-bar').waitFor();
   assert.ok(await el('#hud-quick-money').innerText());
   assert.ok(await el('#hud-quick-actions').innerText());
+  const hudOverlap = await page.evaluate(() => {
+    const rect = id => document.getElementById(id)?.getBoundingClientRect();
+    const q = rect('hud-quick-bar'), s = rect('hud-status'), h = rect('hud-help');
+    if (!q || !s || !h) return true;
+    return q.bottom > s.top || q.bottom > h.top;
+  });
+  assert.equal(hudOverlap, false, 'quick HUD bar must not overlap corner drawers');
   if (await el('#onboarding-skip').isVisible()) await click('#onboarding-skip');
   const untouched = await winter();
   await click('#hud-note > summary');
@@ -195,6 +202,7 @@ try {
   await click('#result-asset-changes > summary');
   await el('.outcome-postcard').waitFor();
   assert.equal(await el('.outcome-bar').count(), 3);
+  await el('.outcome-turning-point').waitFor();
   await shot('result');
   assert.equal(await el('.asset-changes dd').count(), 3);
   const time = el('.history-trends select');

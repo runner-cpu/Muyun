@@ -10,6 +10,7 @@
     <meta property="og:type" content="website" />
     <meta property="og:image" content="https://runner-cpu.github.io/Muyun/assets/art/plateau-title.webp" />
     <link rel="icon" type="image/png" href="./assets/structures/barn.png" />
+    <link rel="apple-touch-icon" href="./icon-192.png" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="preload" href="/assets/art/plateau-title.webp" as="image" />
     <link rel="preload" href="/assets/fonts/fusion-pixel-12px.woff2" as="font" type="font/woff2" crossorigin />
@@ -53,8 +54,8 @@
             <span class="quick-metric"><small>现金</small><b>¥<span id="hud-quick-money">12,000</span></b></span>
             <span class="quick-metric"><small>干草</small><b><span id="hud-quick-hay">2,200</span><em>kg</em></b></span>
             <span class="quick-metric quick-feed-metric"><small>本周缺草</small><b id="hud-quick-feed">0 kg</b></span>
-            <span class="quick-metric"><small>存栏</small><b><span id="hud-quick-herd">50</span><em>头</em></b></span>
-            <span class="quick-metric"><small>行动</small><b id="hud-quick-actions">3/3</b></span>
+            <span class="quick-metric"><small>存栏</small><b><span id="hud-quick-herd">50</span><em>头</em><span id="hud-quick-sick" class="quick-sick-badge hidden" title="有患病牲畜"></span></b></span>
+            <span class="quick-metric"><small>行动</small><b><span id="hud-quick-pips" class="quick-pips" aria-hidden="true"></span><span id="hud-quick-actions">3/3</span></b></span>
           </div>
           <nav class="quick-nav" aria-label="快速打开经营工具">
             <button type="button" data-quick-panel="herd" aria-label="打开畜群">畜群</button>
@@ -63,7 +64,9 @@
             <button type="button" data-quick-panel="tech" aria-label="打开科技">科技</button>
           </nav>
           <button id="btn-quick-end-week" type="button" class="pixel-btn primary quick-end">结束本周</button>
+          <button id="btn-hud-hide" type="button" class="quick-hide" aria-label="隐藏界面欣赏牧场（H）" title="隐藏界面欣赏牧场（按 H 键切换）">赏景</button>
         </div>
+        <button id="btn-hud-show" type="button" class="hud-show-btn hidden" aria-label="显示牧场界面（H）">显示界面 · H</button>
         <div id="juice-root" aria-live="polite" aria-atomic="true"></div>
         <aside id="tutorial-invitation" class="tutorial-invitation hidden" aria-label="教学周邀请">
           <p>先花 3 分钟学一下？<span>照料 8 头牦牛，练习放牧与补草。</span></p>
@@ -109,7 +112,7 @@
         <div id="joystick" class="joystick" aria-label="移动摇杆"><div id="joystick-knob"></div></div><button id="btn-interact" class="interact-btn">互动</button>
         <details id="hud-help" class="hud-fold hud-help" data-hud-section="help" name="hud-panels">
           <summary><span class="hud-fold-title">帮助</span><span data-fold-state>展开</span><svg class="fold-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary>
-          <div id="controls-hint"><button id="btn-onboarding" class="pixel-btn">重看简易引导</button><button id="btn-ranch-guide" class="text-btn">玩法说明与操作</button><button id="btn-fieldnotes" class="text-btn">高原手记</button><button id="btn-hud-settings" class="text-btn">设置</button><p><kbd>WASD</kbd> / 方向键移动，<kbd>E</kbd> 互动，<kbd>1</kbd>-<kbd>4</kbd> 打开经营面板。</p><p>点击任意栏标题展开或收起，一次只展开一栏。</p></div>
+          <div id="controls-hint"><button id="btn-onboarding" class="pixel-btn">重看简易引导</button><button id="btn-ranch-guide" class="text-btn">玩法说明与操作</button><button id="btn-fieldnotes" class="text-btn">高原手记</button><button id="btn-hud-settings" class="text-btn">设置</button><p><kbd>WASD</kbd> / 方向键移动，<kbd>E</kbd> 互动，<kbd>1</kbd>-<kbd>4</kbd> 打开经营面板，<kbd>H</kbd> 隐藏或显示界面。</p><p>点击任意栏标题展开或收起，一次只展开一栏。</p></div>
         </details>
       </div>
       <div id="dialogue" class="hidden"><div class="dialogue-card"><div id="dialogue-speaker">牧民</div><p id="dialogue-text"></p><div id="dialogue-choices"></div><div class="dialogue-next">点击或按 E 继续</div></div></div>

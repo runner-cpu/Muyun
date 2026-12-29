@@ -21,6 +21,7 @@ import { sampleSceneAnimals } from '../world/sceneState';
 import { openAnimalDetail } from '../ui/panels/animalDetail';
 import { ui } from '../ui/instance';
 import type { TriggerDef } from '../types';
+import type { Action } from '../sim/types';
 
 export class RanchScene extends Phaser.Scene {
   private player!: Player;
@@ -92,6 +93,9 @@ export class RanchScene extends Phaser.Scene {
       this.applySeasonWash();
       this.world.applySeasonArt(gameState.season);
       this.updateSnow();
+    }));
+    this.unsubscribes.push(bus.on('ranch:feedback', (payload) => {
+      this.spawnActionJuice(payload as { action: Action; label: string; tone: 'good' | 'bad' });
     }));
 
     ui.showHud();
@@ -230,6 +234,54 @@ export class RanchScene extends Phaser.Scene {
     });
     this.snow.setScrollFactor(0).setDepth(800);
     this.snow.emitting = false;
+  }
+
+  private spawnActionJuice(payload: { action: Action; label: string; tone: 'good' | 'bad' }): void {
+    const spots: Record<string, { x: number; y: number }> = {
+      P1: { x: 136, y: 112 }, P2: { x: 520, y: 112 },
+      P3: { x: 136, y: 352 }, P4: { x: 520, y: 352 },
+      herd: { x: 328, y: 146 }, market: { x: 264, y: 98 }, tech: { x: 328, y: 446 },
+    };
+    const { action, label, tone } = payload;
+    const target = 'cellId' in action
+      ? spots[action.cellId] ?? spots.P1
+      : action.kind === 'buy-hay' || action.kind === 'sell' || action.kind === 'hire'
+        ? spots.market
+        : action.kind === 'tech' ? spots.tech : spots.herd;
+    const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const color = tone === 'bad' ? '#ffc0a5' : action.kind === 'graze' || action.kind === 'cut-hay' ? '#d3dfa5' : '#f1d695';
+    const text = this.add.text(target.x, target.y - 10, label, {
+      fontFamily: 'Fusion Pixel, sans-serif',
+      fontSize: '12px',
+      color,
+      stroke: '#10241a',
+      strokeThickness: 3,
+    }).setOrigin(0.5).setDepth(850);
+    this.tweens.add({
+      targets: text,
+      y: reduced ? target.y - 10 : target.y - 34,
+      alpha: 0,
+      duration: 1150,
+      ease: 'Cubic.easeOut',
+      onComplete: () => text.destroy(),
+    });
+    if (reduced) return;
+    const tint = action.kind === 'graze' || action.kind === 'cut-hay' ? 0x9fd07c : 0xdec285;
+    for (let i = 0; i < 8; i++) {
+      const angle = (Math.PI * 2 * i) / 8 + (Math.random() - 0.5) * 0.4;
+      const dist = 14 + Math.random() * 18;
+      const dot = this.add.rectangle(target.x, target.y, 3, 3, tint, 0.95).setDepth(845);
+      this.tweens.add({
+        targets: dot,
+        x: target.x + Math.cos(angle) * dist,
+        y: target.y + Math.sin(angle) * dist - 8,
+        alpha: 0,
+        scale: 0.4,
+        duration: 520 + Math.random() * 240,
+        ease: 'Quad.easeOut',
+        onComplete: () => dot.destroy(),
+      });
+    }
   }
 
   private buildTriggers(): TriggerDef[] {

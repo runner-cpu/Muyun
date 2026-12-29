@@ -5,11 +5,23 @@ import type { UIManager } from './UIManager';
 
 const THEME_KEY = 'muyun-ui-theme';
 
+export function syncThemeColor(): void {
+  if (typeof document === 'undefined' || typeof document.querySelector !== 'function') return;
+  const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  if (!meta) return;
+  const explicit = document.documentElement?.dataset?.theme;
+  const prefersDark = typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+    && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const dark = explicit === 'dark' || (!explicit && prefersDark);
+  meta.content = dark ? '#101e19' : '#203c31';
+}
+
 export function restoreTheme(): void {
   try {
     const theme = localStorage.getItem(THEME_KEY);
     if (theme === 'dark' || theme === 'light') document.documentElement.dataset.theme = theme;
   } catch { /* Browser storage can be unavailable; system theme remains usable. */ }
+  syncThemeColor();
 }
 
 export function openSettingsPanel(ui: UIManager): void {
@@ -50,6 +62,7 @@ export function openSettingsPanel(ui: UIManager): void {
   theme.addEventListener('change', () => {
     if (theme.value === 'system') delete document.documentElement.dataset.theme;
     else document.documentElement.dataset.theme = theme.value;
+    syncThemeColor();
     try { localStorage.setItem(THEME_KEY, theme.value); } catch { ui.toast('外观设置本次有效，未能写入浏览器存储', 'bad'); }
   });
   el.querySelector('#set-fullscreen')?.addEventListener('click', () => {

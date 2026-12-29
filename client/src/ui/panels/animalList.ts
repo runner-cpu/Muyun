@@ -1,12 +1,19 @@
 import type { Animal, Species } from '../../sim/types';
 
-export type AnimalFilter = 'all' | Species;
+export type AnimalFilter = 'all' | Species | 'sick' | 'thin' | 'pregnant';
 export const ANIMALS_PER_PAGE = 8;
 export interface AnimalPage { items: Animal[]; page: number; pageCount: number; total: number; first: number; last: number }
 
 /** Clamp after a sale or filter change so the remaining animals stay reachable. */
 export function animalPage(animals: Animal[], filter: AnimalFilter, requestedPage: number): AnimalPage {
-  const filtered = animals.filter((animal) => animal.alive && (filter === 'all' || animal.species === filter));
+  const matches = (animal: Animal): boolean => {
+    if (filter === 'all') return true;
+    if (filter === 'yak' || filter === 'sheep') return animal.species === filter;
+    if (filter === 'sick') return animal.health === 'sick' || animal.health === 'subclinical';
+    if (filter === 'thin') return animal.bcs < 2.5;
+    return animal.pregnant;
+  };
+  const filtered = animals.filter((animal) => animal.alive && matches(animal));
   const pageCount = Math.max(1, Math.ceil(filtered.length / ANIMALS_PER_PAGE));
   const page = Math.max(0, Math.min(pageCount - 1, Math.floor(requestedPage)));
   const start = page * ANIMALS_PER_PAGE;
@@ -14,12 +21,20 @@ export function animalPage(animals: Animal[], filter: AnimalFilter, requestedPag
   return { items, page, pageCount, total: filtered.length, first: items.length ? start + 1 : 0, last: start + items.length };
 }
 
-export function animalFilters(animals: Animal[], filter: AnimalFilter, page: AnimalPage): string {
+export function animalFilters(animals: Animal[], filter: AnimalFilter, page: AnimalPage, extended = false): string {
   const herd = animals.filter((animal) => animal.alive);
   const options: Array<[AnimalFilter, string, number]> = [
-    ['all', '全部', herd.length], ['yak', '牦牛', herd.filter((animal) => animal.species === 'yak').length],
+    ['all', '全部', herd.length],
+    ['yak', '牦牛', herd.filter((animal) => animal.species === 'yak').length],
     ['sheep', '藏羊', herd.filter((animal) => animal.species === 'sheep').length],
   ];
+  if (extended) {
+    options.push(
+      ['sick', '患病/亚临床', herd.filter((animal) => animal.health === 'sick' || animal.health === 'subclinical').length],
+      ['thin', '偏瘦', herd.filter((animal) => animal.bcs < 2.5).length],
+      ['pregnant', '孕母', herd.filter((animal) => animal.pregnant).length],
+    );
+  }
   return `<div class="panel-toolbar">
     <div class="filter-tabs" role="group" aria-label="按牲畜种类筛选">${options.map(([value, label, count]) =>
       `<button type="button" class="${value === filter ? 'active' : ''}" data-animal-filter="${value}" aria-pressed="${value === filter}">${label} <span>${count}</span></button>`).join('')}</div>

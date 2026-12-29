@@ -78,12 +78,35 @@ function outcomePostcard(state: RunState): string {
     cooperative: '这片高原把你的耐心、取舍和照料都记了下来。',
   };
   const scores = [['经营', assessment.economy, 40], ['生态', assessment.ecology, 60], ['健康', assessment.health, 70]] as const;
-  const trail = (state.tracking?.weeks ?? []).map(week => ({ spring: '春', summer: '夏', autumn: '秋', winter: '冬' }[week.season])).join(' · ');
+  const weeks = state.tracking?.weeks ?? [];
+  const trail = weeks.map(week => ({ spring: '春', summer: '夏', autumn: '秋', winter: '冬' }[week.season])).join(' · ');
+  let turningHtml = '';
+  if (weeks.length && state.tracking?.baseline) {
+    let prev = state.tracking.baseline;
+    let best: { week: number; score: number; summary: string } | null = null;
+    for (const w of weeks) {
+      const cashDelta = w.metrics.money - prev.money;
+      const degDelta = (w.metrics.averageDegradation - prev.averageDegradation) * 100;
+      const herdDelta = w.metrics.aliveCount - prev.aliveCount;
+      const impact = Math.abs(cashDelta) / 400 + Math.abs(degDelta) * 1.4 + Math.abs(herdDelta) * 2.5;
+      const parts: string[] = [];
+      if (Math.abs(cashDelta) >= 400) parts.push(`现金 ${cashDelta > 0 ? '+' : ''}${yuan(cashDelta)}`);
+      if (Math.abs(degDelta) >= 1) parts.push(`退化 ${degDelta > 0 ? '+' : ''}${degDelta.toFixed(1)}%`);
+      if (herdDelta !== 0) parts.push(`存栏 ${herdDelta > 0 ? '+' : ''}${herdDelta} 头`);
+      const summary = parts.length ? parts.join('，') : '指标保持平稳';
+      if (!best || impact > best.score) best = { week: w.week, score: impact, summary };
+      prev = w.metrics;
+    }
+    if (best) {
+      turningHtml = `<div class="outcome-turning-point" aria-label="关键转折周"><span>关键转折 · 第 ${best.week} 周</span><strong>${escapeHtml(best.summary)}</strong></div>`;
+    }
+  }
   return `<section class="outcome-postcard" aria-label="牧场明信片">
     <div class="outcome-postcard-top"><span>牧云 · ${state.scenario === 'winter-challenge-v1' ? '越冬挑战' : '四季经营'}</span><span>seed ${state.seed}</span></div>
     <h3>${title[ending]}</h3><p>${copy[ending]}</p>
     <div class="season-trail" aria-label="走过的季节">${trail || '春 · 夏 · 秋 · 冬'}</div>
     <div class="outcome-bars">${scores.map(([label, value, goal]) => `<div class="outcome-bar" style="--outcome-score:${Math.max(0, Math.min(100, value))}%"><div><span>${label}</span><b>${goalScore(label === '经营' ? 'economy' : label === '生态' ? 'ecology' : 'health', value)}</b></div><i aria-hidden="true"></i><small>目标 ${goal}</small></div>`).join('')}</div>
+    ${turningHtml}
     <p class="outcome-postcard-foot">${assessment.eligible ? '最高成果已达成 · 这片牧场可以继续讲下一个故事。' : '下一次可以只改一个变量，再看看哪一周改变了结局。'}</p>
   </section>`;
 }

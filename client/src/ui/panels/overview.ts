@@ -37,6 +37,7 @@ export function openOverviewPanel(): void {
 
   const root = ui.openModal({
     title: '本周概览',
+    panel: 'overview',
     subtitle: `第 ${run.week} / 13 周 · ${seasonLabel(run.season)} · ${view.weatherLabel}`,
     onClose: () => unmountPressureFlow(),
     body: `

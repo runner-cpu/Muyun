@@ -2,7 +2,7 @@
 
 [![Play online](https://img.shields.io/badge/Play%20online-牧云-203c31?style=for-the-badge)](https://runner-cpu.github.io/Muyun/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?style=flat-square&logo=typescript&logoColor=white)](client/)
-[![Tests](https://img.shields.io/badge/tests-421%20passing-315f3d?style=flat-square)](docs/ACCEPTANCE.md)
+[![Tests](https://img.shields.io/badge/tests-422%20passing-315f3d?style=flat-square)](docs/ACCEPTANCE.md)
 [![License](https://img.shields.io/badge/license-MIT-dec285?style=flat-square)](LICENSE)
 
 > **[🎮 立即在线游玩](https://runner-cpu.github.io/Muyun/)** · [English README](README.en.md)

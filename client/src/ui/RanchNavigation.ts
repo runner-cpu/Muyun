@@ -9,17 +9,24 @@ import { openFieldNotes } from './panels/fieldnotes';
 import { closeHudSection } from './HudLayout';
 import { openOnboarding } from './onboarding';
 
-const PANELS: Record<string, () => void> = {
-  herd: openHerdPanel, pasture: () => openPasturePanel(), market: openMarketPanel, tech: openTechPanel,
+import type { RanchPanelId } from './UIManager';
+
+const PANELS: Record<RanchPanelId, () => void> = {
+  overview: openOverviewPanel,
+  herd: openHerdPanel,
+  pasture: () => openPasturePanel(),
+  market: () => openMarketPanel(),
+  tech: openTechPanel,
 };
 
 export function bindRanchNavigation(): () => void {
   const abort = new AbortController();
+  ui.onSwitchPanel = (panel) => { PANELS[panel]?.(); };
   const options = { signal: abort.signal };
   for (const button of document.querySelectorAll<HTMLButtonElement>('[data-panel], [data-quick-panel]')) {
     button.addEventListener('click', () => {
       const panel = button.dataset.panel ?? button.dataset.quickPanel;
-      if (!ui.isBlocking()) { closeHudSection('tools'); PANELS[panel!]?.(); }
+      if (!ui.isBlocking() && panel) { closeHudSection('tools'); PANELS[panel as RanchPanelId]?.(); }
     }, options);
   }
   for (const id of ['btn-overview', 'btn-overview-top']) {
@@ -38,8 +45,13 @@ export function bindRanchNavigation(): () => void {
     // shortcuts still belong to the ranch there, but never to a text editor.
     if (event.target instanceof HTMLElement && (event.target.isContentEditable
       || event.target.closest('input, textarea, select, [role="textbox"]'))) return;
-    const panel = ['herd', 'pasture', 'market', 'tech'][Number(event.key) - 1];
+    if (event.key === 'h' || event.key === 'H') {
+      event.preventDefault();
+      ui.toggleHudHidden();
+      return;
+    }
+    const panel = (['herd', 'pasture', 'market', 'tech'] as const)[Number(event.key) - 1];
     if (panel) { event.preventDefault(); PANELS[panel](); }
   }, options);
-  return () => abort.abort();
+  return () => { abort.abort(); ui.onSwitchPanel = null; };
 }

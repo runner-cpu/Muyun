@@ -1,6 +1,7 @@
 import { gameState } from '../../core/GameState';
 import type { EventCard } from '../../sim/types';
 import { saveSystem } from '../../systems/SaveSystem';
+import { audio } from '../../systems/AudioManager';
 import { seasonLabel } from '../../systems/Calendar';
 import { ui } from '../instance';
 import { pendingEventFlag } from '../ranchView';
@@ -33,9 +34,11 @@ export function openEventPanel(card: EventCard): void {
       const before = gameState.run;
       gameState.resolveEvent(card.id, button.dataset.choice!);
       if (gameState.run === before) {
+        audio.unlock(); audio.playSfx?.('cancel');
         ui.toast(eventChoiceStatus(before, card.id, button.dataset.choice!).reason ?? '无法执行该选择，请换一个方案。', 'bad');
         return;
       }
+      audio.unlock(); audio.playSfx?.('confirm');
       gameState.setFlag(pendingEventFlag(gameState.week, card.id), false);
       const saved = saveSystem.save(gameState.toData());
       ui.closeModal(true);

@@ -30,7 +30,15 @@ export function renderHud(): void {
   setText('hud-actions', String(gameState.actionsLeft));
   setText('hud-action-limit', String(actionLimit(gameState.run)));
   setText('hud-actions-compact', `行动 ${gameState.actionsLeft}/${actionLimit(gameState.run)}`);
-  setText('hud-quick-actions', `${gameState.actionsLeft}/${actionLimit(gameState.run)}`);
+  const limit = actionLimit(gameState.run);
+  setText('hud-quick-actions', `${gameState.actionsLeft}/${limit}`);
+  const pips = document.getElementById('hud-quick-pips');
+  if (pips) pips.innerHTML = Array.from({ length: limit }, (_, i) => `<i class="${i < gameState.actionsLeft ? 'on' : ''}"></i>`).join('');
+  const sickBadge = document.getElementById('hud-quick-sick');
+  if (sickBadge) {
+    sickBadge.classList.toggle('hidden', snapshot.sickCount === 0);
+    sickBadge.textContent = snapshot.sickCount > 0 ? `${snapshot.sickCount}病` : '';
+  }
   const objective = seasonObjectives(gameState.run).find(item => item.season === gameState.season);
   setText('hud-objective', objective ? `${objective.title} · ${objective.current}` : '先安排放牧，再补足饲草。');
   setText('hud-herd', String(snapshot.aliveCount));
@@ -49,5 +57,6 @@ export function renderHud(): void {
   const startWeek = gameState.run.scenario === 'winter-challenge-v1' ? 10 : 1;
   if (track) track.innerHTML = Array.from({ length: 14 - startWeek }, (_, i) => { const week = i + startWeek; return `<i class="${week < gameState.week || gameState.ended ? 'passed' : week === gameState.week ? 'current' : ''}"></i>`; }).join('');
   setText('btn-end-week', gameState.ended ? '查看结算' : '结束本周');
+  setText('btn-quick-end-week', gameState.ended ? '查看结算' : '结束本周');
   audio.setSeason(gameState.season);
 }
