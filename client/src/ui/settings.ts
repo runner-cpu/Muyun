@@ -2,6 +2,7 @@ import { gameState } from '../core/GameState';
 import { audio } from '../systems/AudioManager';
 import { saveSystem } from '../systems/SaveSystem';
 import type { UIManager } from './UIManager';
+import { getLang, setLang } from './i18n';
 
 const THEME_KEY = 'muyun-ui-theme';
 
@@ -35,6 +36,7 @@ export function openSettingsPanel(ui: UIManager): void {
     <div class="setting-row"><label for="set-sfx">音效</label><input id="set-sfx" type="range" min="0" max="100" value="${Math.round(s.sfx * 100)}" /><output id="out-sfx">${Math.round(s.sfx * 100)}</output></div>
     <div class="setting-row"><label for="set-muted">静音</label><input id="set-muted" type="checkbox" ${s.muted ? 'checked' : ''} /></div>
     <div class="setting-row"><label for="set-theme">界面外观</label><select id="set-theme"><option value="system">跟随系统</option><option value="light">晨光</option><option value="dark">暮色</option></select></div>
+    <div class="setting-row"><label for="set-lang">语言 / Language</label><select id="set-lang"><option value="zh-CN">简体中文</option><option value="en">English (UI)</option></select></div>
     <p class="modal-note">场景保留四季色彩，外观设置影响经营工具和菜单。</p>
     <div class="modal-actions"><button class="pixel-btn" id="set-fullscreen">切换全屏</button></div>
     <div class="settings-danger"><button class="pixel-btn danger" id="set-reset">清除${modeLabel}存档</button><p class="modal-note">仅清除${modeLabel}存档，保留另一模式进度。每次经营操作和每周结算自动保存到本浏览器。</p></div>`;
@@ -44,6 +46,14 @@ export function openSettingsPanel(ui: UIManager): void {
   const muted = el.querySelector<HTMLInputElement>('#set-muted')!;
   const theme = el.querySelector<HTMLSelectElement>('#set-theme')!;
   theme.value = document.documentElement.dataset.theme ?? 'system';
+  const langSelect = el.querySelector<HTMLSelectElement>('#set-lang');
+  if (langSelect) {
+    langSelect.value = getLang();
+    langSelect.addEventListener('change', () => {
+      setLang(langSelect.value === 'en' ? 'en' : 'zh-CN');
+      ui.updateHud?.();
+    });
+  }
   const apply = (): void => {
     gameState.setSettings({ music: Number(music.value) / 100, sfx: Number(sfx.value) / 100, muted: muted.checked });
     audio.setSettings(gameState.settings);

@@ -11,6 +11,10 @@ import { goalScore } from '../goalScore';
 import { assessRun } from '../../sim/assessment';
 import { audio } from '../../systems/AudioManager';
 import { bindChallengeShare, challengeShareText } from '../challengeShare';
+import { recordCompletedRun } from '../achievements';
+import { seedShareUrl } from '../dailyChallenge';
+import { downloadPostcardPng } from '../postcardExport';
+import { openArchivePanel } from './archive';
 import { openOverviewPanel } from './overview';
 import { assessmentMarkup, comparisonMetricsMarkup, OBJECTIVE_STATUS, objectiveMarkup, bindHistoryTrends, weekHistoryMarkup } from './reviewView';
 import { escapeHtml, yuan } from './shared';
@@ -122,7 +126,13 @@ export function openResultPanel(): void {
   const ending = state.ending ?? 'subsistence';
   const [title, text] = ENDINGS[ending] ?? ['经营复盘', '查看本次经营的指标与选择。'];
   const logs = state.log.slice(-8);
-  const shareText = challenge && typeof window !== 'undefined' ? challengeShareText(state, window.location.href) : null;
+  const archiveResult = state.ended ? recordCompletedRun(state) : null;
+  const newlyUnlocked = archiveResult?.newlyUnlocked ?? [];
+  const shareText = challenge && typeof window !== 'undefined' && window.location?.href ? challengeShareText(state, window.location.href) : null;
+  const customSeedLink = state.ended && typeof window !== 'undefined' && window.location?.href ? seedShareUrl(window.location.href, scenario, state.seed) : null;
+  const unlockedBanner = newlyUnlocked.length
+    ? `<div class="archive-unlock-banner" role="status"><strong>解锁高原徽章</strong><span>${newlyUnlocked.map(b => `${b.icon} ${escapeHtml(b.name)}`).join(' · ')}</span></div>`
+    : '';
   const root = ui.openModal({
     title: `${state.ended ? '结局' : '经营复盘'} · ${title}`,
     subtitle: `${challenge ? '四周越冬挑战' : '十三周完整经营'} · seed ${state.seed} · 第 ${state.week} 周`,
@@ -133,7 +143,14 @@ export function openResultPanel(): void {
       ${shareText ? `<div class="challenge-share"><button class="pixel-btn" type="button" id="challenge-copy">复制战报与挑战链接</button>
         <span id="challenge-copy-status" role="status">只分享本次成绩，不含存档。</span>
         <textarea hidden readonly id="challenge-text" aria-label="可手动复制的挑战战报" rows="4"></textarea></div>` : ''}
+      ${unlockedBanner}
       ${outcomePostcard(state)}
+      ${state.ended ? `<div class="outcome-actions">
+        <button type="button" class="pixel-btn tiny" id="result-postcard-png">保存明信片 PNG</button>
+        ${customSeedLink ? '<button type="button" class="pixel-btn tiny" id="result-seed-link">复制同种子挑战链接</button>' : ''}
+        <button type="button" class="pixel-btn tiny" id="result-archive">查看高原档案</button>
+        <span id="result-postcard-status" class="modal-note" role="status" aria-live="polite"></span>
+      </div>` : ''}
       ${assessmentMarkup(state)}
       <section class="panel-section"><h3>季末使命</h3>${objectiveMarkup(state)}</section>
       <section class="panel-section"><h3>逐周记录</h3>${weekHistoryMarkup(state)}</section>
@@ -147,6 +164,27 @@ export function openResultPanel(): void {
   });
   bindHistoryTrends(root);
   if (shareText) bindChallengeShare(root, shareText);
+  root.querySelector('#result-postcard-png')?.addEventListener('click', () => {
+    const status = root.querySelector<HTMLElement>('#result-postcard-status');
+    const ok = downloadPostcardPng(state, typeof window !== 'undefined' ? window.location?.href : undefined);
+    if (status) status.textContent = ok ? '已生成牧场明信片 PNG 并发起下载。' : '当前浏览器未能导出图片，请重试。';
+  });
+  root.querySelector('#result-seed-link')?.addEventListener('click', async () => {
+    if (!customSeedLink) return;
+    const status = root.querySelector<HTMLElement>('#result-postcard-status');
+    try {
+      await navigator.clipboard.writeText(customSeedLink);
+      if (status) status.textContent = `已复制同种子链接：${customSeedLink}`;
+    } catch {
+      if (status) status.textContent = `同种子链接：${customSeedLink}`;
+    }
+  });
+  root.querySelector('#result-archive')?.addEventListener('click', () => {
+    openArchivePanel((targetScenario, targetSeed) => {
+      ui.onReturnTitle?.();
+      ui.onLaunchSeed?.(targetScenario, targetSeed);
+    });
+  });
   root.querySelector('#result-again')?.addEventListener('click', () => restartRun(state.seed, scenario));
   root.querySelector('#result-new-seed')?.addEventListener('click', () => restartRun(undefined, 'year'));
   root.querySelector('#result-title')?.addEventListener('click', () => {

@@ -7,6 +7,9 @@ import { openSettingsPanel, restoreTheme } from './settings';
 import { openGuidePanel } from './panels/guide';
 import { closeHudSection } from './HudLayout';
 import { actionLimit } from '../sim/rules';
+import type { ScenarioId } from '../sim/types';
+import { restoreLang, toggleLang } from './i18n';
+import { openArchivePanel } from './panels/archive';
 
 export type RanchPanelId = 'overview' | 'herd' | 'pasture' | 'market' | 'tech';
 
@@ -39,6 +42,8 @@ export class UIManager {
   onReturnTitle: (() => void) | null = null;
   onEndWeek: (() => void) | null = null;
   onSwitchPanel: ((panel: RanchPanelId) => void) | null = null;
+  onDailyChallenge: (() => void) | null = null;
+  onLaunchSeed: ((scenario: ScenarioId, seed: number) => void) | null = null;
 
   private loading = document.getElementById('loading-screen')!;
   private loadingFill = document.getElementById('loading-fill')!;
@@ -59,11 +64,15 @@ export class UIManager {
 
   constructor() {
     restoreTheme();
+    restoreLang();
     document.getElementById('loading-retry')?.addEventListener('click', () => window.location.reload());
     document.getElementById('btn-new')?.addEventListener('click', () => this.onNewGame?.());
     document.getElementById('btn-tutorial')?.addEventListener('click', () => this.onTutorial?.());
     document.getElementById('btn-continue')?.addEventListener('click', () => this.onContinue?.());
     document.getElementById('btn-winter')?.addEventListener('click', () => this.onWinterChallenge?.());
+    document.getElementById('btn-daily')?.addEventListener('click', () => this.onDailyChallenge?.());
+    document.getElementById('btn-archive')?.addEventListener('click', () => { if (!this.isBlocking()) openArchivePanel((scenario, seed) => this.onLaunchSeed?.(scenario, seed)); });
+    document.getElementById('btn-lang')?.addEventListener('click', () => { toggleLang(); this.updateHud(); });
     document.getElementById('btn-continue-winter')?.addEventListener('click', () => this.onContinueWinter?.());
     document.getElementById('btn-title-settings')?.addEventListener('click', () => this.openSettings());
     document.getElementById('btn-settings')?.addEventListener('click', () => this.openSettings());

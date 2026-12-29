@@ -5,8 +5,8 @@ import type { RunState } from './types';
 export const WINTER_CHALLENGE_SEED = 20261030;
 
 /** The four playable winter weeks start directly from this fixed, installed setup. */
-export function createWinterChallenge(): RunState {
-  const base = createRun(WINTER_CHALLENGE_SEED, { herdScale: 0.6 });
+export function createWinterChallenge(seed = WINTER_CHALLENGE_SEED): RunState {
+  const base = createRun(seed, { herdScale: 0.6 });
   const { tracking: _tracking, ...untracked } = base;
   const biomass = [700, 560, 420, 320];
   const degradation = [0.1, 0.18, 0.25, 0.32];

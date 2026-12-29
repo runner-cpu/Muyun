@@ -6,7 +6,9 @@ import { ui } from '../ui/instance';
 import { launchTutorial } from '../ui/tutorialEntry';
 import { WINTER_TARGET } from '../sim/objectives';
 import { weekLabel } from '../systems/Calendar';
-import type { RunState } from '../sim/types';
+import type { RunState, ScenarioId } from '../sim/types';
+import { dailyDateLabel, dailySeedForDate, parseChallengeQuery } from '../ui/dailyChallenge';
+import type { LaunchChallenge } from '../ui/dailyChallenge';
 
 function showProgress(buttonId: string, run: RunState | undefined, name: string): void {
   const button = document.getElementById(buttonId) as HTMLButtonElement | null;
@@ -16,14 +18,26 @@ function showProgress(buttonId: string, run: RunState | undefined, name: string)
 }
 
 // Only react on the title screen. A shared link must never start or replace a save.
-function openTitleLink(): void {
-  if (typeof window === 'undefined') return;
+function openTitleLink(onSeedChallenge?: (challenge: LaunchChallenge) => void): void {
+  if (typeof window === 'undefined' || !window.location) return;
   const { hash, pathname, search } = window.location;
-  if (hash !== '#tutorial' && hash !== '#winter') return;
-  window.history.replaceState(window.history.state, '', pathname + search);
-  const button = document.getElementById(hash === '#winter' ? 'btn-winter' : 'btn-tutorial');
-  button?.focus({ preventScroll: true });
-  button?.click();
+  if (hash === '#tutorial' || hash === '#winter') {
+    window.history.replaceState(window.history.state, '', pathname + search);
+    const button = document.getElementById(hash === '#winter' ? 'btn-winter' : 'btn-tutorial');
+    button?.focus({ preventScroll: true });
+    button?.click();
+    return;
+  }
+  const challenge = parseChallengeQuery(search, hash);
+  if (challenge) {
+    const cleanParams = new URLSearchParams(search);
+    cleanParams.delete('seed');
+    cleanParams.delete('mode');
+    const rest = cleanParams.toString();
+    const nextUrl = `${pathname}${rest ? `?${rest}` : ''}`;
+    window.history.replaceState(window.history.state, '', nextUrl);
+    onSeedChallenge?.(challenge);
+  }
 }
 
 export class TitleScene extends Phaser.Scene {
@@ -102,16 +116,53 @@ export class TitleScene extends Phaser.Scene {
       gameState.load(saved);
       this.startRanch();
     };
+    const openSeedChallengeModal = (challenge: LaunchChallenge): void => {
+      const isWinter = challenge.scenario === 'winter-challenge-v1';
+      const titleText = challenge.kind === 'daily'
+        ? `每日高原挑战 · ${challenge.dateLabel ?? dailyDateLabel()}`
+        : `同种子挑战 · ${isWinter ? '四周越冬' : '十三周四季'}`;
+      const subtitleText = `固定种子 ${challenge.seed} · 与全球玩家使用相同的天气与事件序列`;
+      const existing = saveSystem.exists(challenge.scenario);
+      const el = ui.openModal({
+        title: titleText,
+        subtitle: subtitleText,
+        context: false,
+        body: `
+          <p>${isWinter ? '从第 10 周开始，照料 12 头牦牛与 18 只羊，走过四周越冬结算。' : '从第 1 周开春开始，走过十三周四季，按相同种子检验经营策略。'}</p>
+          <dl class="overview-ledger"><div><dt>挑战模式</dt><dd>${isWinter ? '四周越冬挑战' : '十三周完整经营'}</dd></div><div><dt>固定种子</dt><dd>${challenge.seed}</dd></div></dl>
+          <p class="modal-note">${existing ? `开始后将替换当前浏览器的${isWinter ? '越冬挑战' : '完整经营'}存档，另一模式进度保留；关闭弹窗不会改动存档。` : '开始后将写入对应模式存档，另一模式进度互不影响。'}</p>
+          <div class="modal-actions"><button type="button" class="pixel-btn" id="seed-challenge-cancel">取消</button><button type="button" class="pixel-btn primary" id="seed-challenge-start">开始此种子</button></div>`,
+      });
+      el.querySelector('#seed-challenge-cancel')?.addEventListener('click', () => ui.closeModal());
+      el.querySelector('#seed-challenge-start')?.addEventListener('click', () => {
+        audio.unlock();
+        const settings = { ...gameState.settings };
+        gameState.newGame(challenge.seed, challenge.scenario);
+        gameState.setSettings(settings);
+        saveSystem.setMode(challenge.scenario);
+        if (!saveSystem.save(gameState.toData())) ui.toast('挑战已开始，但浏览器未能保存，请保持页面打开。', 'bad', 4500);
+        ui.closeModal();
+        this.startRanch();
+      }, { once: true });
+    };
+    ui.onDailyChallenge = () => openSeedChallengeModal({
+      kind: 'daily',
+      scenario: 'winter-challenge-v1',
+      seed: dailySeedForDate(),
+      dateLabel: dailyDateLabel(),
+    });
+    ui.onLaunchSeed = (scenario: ScenarioId, seed: number) => openSeedChallengeModal({ kind: 'seed', scenario, seed });
     ui.onReturnTitle = () => {
       ui.closeModal(true);
       ui.hideHud();
       this.scene.get('RanchScene').scene.stop();
       this.scene.start('TitleScene');
     };
-    openTitleLink();
-    if (typeof window !== 'undefined') {
-      window.addEventListener('hashchange', openTitleLink);
-      this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => window.removeEventListener('hashchange', openTitleLink));
+    const handleLink = (): void => openTitleLink(openSeedChallengeModal);
+    handleLink();
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      window.addEventListener('hashchange', handleLink);
+      this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => window.removeEventListener('hashchange', handleLink));
     }
   }
 

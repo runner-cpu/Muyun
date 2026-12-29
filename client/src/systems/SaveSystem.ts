@@ -1,6 +1,7 @@
 import { SAVE_KEY, SAVE_VERSION } from '../config';
 import { createDefaultState } from '../core/defaultState';
 import { createRun } from '../sim/run';
+import { createWinterChallenge } from '../sim/scenarios';
 import { clampWeek, seasonForWeek } from '../sim/calendar';
 import { actionLimit, pastureUse } from '../sim/rules';
 import { ensureTracking } from '../sim/history';
@@ -26,7 +27,9 @@ function sanitizeRun(raw: unknown, includeTracking = true): RunState | null {
   if (!Array.isArray(source.animals) || !Array.isArray(source.pasture)) return null;
 
   const seed = source.seed;
-  const base = createRun(seed);
+  if (source.scenario !== undefined && source.scenario !== 'year' && source.scenario !== 'winter-challenge-v1') return null;
+  const scenario: ScenarioId = source.scenario === 'winter-challenge-v1' ? 'winter-challenge-v1' : 'year';
+  const base = scenario === 'winter-challenge-v1' ? createWinterChallenge(seed) : createRun(seed);
   const week = clampWeek(Math.round(source.week));
 
   const labor = Math.round(numberOr(source.labor, base.labor, 0, 20));
@@ -40,7 +43,6 @@ function sanitizeRun(raw: unknown, includeTracking = true): RunState | null {
   const rawPasture = (source.pasture as PastureCell[]).slice(0, 4);
   if (!rawPasture.length || !rawPasture.every(p => p && typeof p.id === 'string' && [p.areaHa, p.biomassKgPerHa, p.degradation, p.restedWeeks].every(Number.isFinite))) return null;
   if (new Set(rawPasture.map(p => p.id)).size !== 4 || rawPasture.some(p => !['P1', 'P2', 'P3', 'P4'].includes(p.id))) return null;
-  if (source.scenario !== undefined && source.scenario !== 'year' && source.scenario !== 'winter-challenge-v1') return null;
   if (source.scenario === 'winter-challenge-v1' && week < 10) return null;
   const pasture: PastureCell[] = rawPasture.map(cell => ({
     id: cell.id, areaHa: Math.max(0.01, cell.areaHa), biomassKgPerHa: Math.max(0, cell.biomassKgPerHa),

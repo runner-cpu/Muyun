@@ -50,3 +50,7 @@
   .market-budget dd { font-size: 17px; }
   .market-custom-hay { margin-top: 6px; gap: 6px 10px; padding: 4px 12px 8px; }
 }
+.batch-check-label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding-right: 6px; cursor: pointer; }
+.batch-check-label input[type='checkbox'] { width: 18px; height: 18px; margin: 0; accent-color: var(--green); flex: 0 0 auto; }
+.market-batch-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; margin: 10px 0 12px; padding: 10px 14px; background: var(--field); border-left: 3px solid var(--yellow); font-size: 13px; }
+.market-batch-bar > div { display: flex; flex-wrap: wrap; gap: 8px; }

@@ -2,12 +2,12 @@
 
 [![Play online](https://img.shields.io/badge/Play%20online-牧云-203c31?style=for-the-badge)](https://runner-cpu.github.io/Muyun/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?style=flat-square&logo=typescript&logoColor=white)](client/)
-[![Tests](https://img.shields.io/badge/tests-422%20passing-315f3d?style=flat-square)](docs/ACCEPTANCE.md)
+[![Tests](https://img.shields.io/badge/tests-427%20passing-315f3d?style=flat-square)](docs/ACCEPTANCE.md)
 [![License](https://img.shields.io/badge/license-MIT-dec285?style=flat-square)](LICENSE)
 
 > **[🎮 立即在线游玩](https://runner-cpu.github.io/Muyun/)** · [English README](README.en.md)
 
-![牧云标题画面，高原草场、牦牛与藏羊](docs/evidence/title-1280.png)
+![牧云实机演示：四季高原、侧边抽屉放牧、集市补草与结局明信片](docs/evidence/muyun-demo.gif)
 
 冬天只剩四周。用最后一个行动点买草，给牛羊留足口粮，还是让一块草场多休息一周？《牧云》是一款中文像素牧场经营游戏。用有限的现金和行动安排放牧、储草和繁育，再用实际结算检验自己的判断。
 
@@ -22,7 +22,7 @@
 | 和同学比一局 | 越冬挑战 · 四周 | 同样的 12 头牦牛、18 只羊、6,000 元和 2,200 kg 干草。走完第 10 至 13 周，比较谁保住了体况、存栏和现金。 |
 | 跨四季经营 | 开始新的一局 | 春季轮牧、夏季恢复、秋季储草、冬季越冬。第 13 周核对经营、生态、动物健康三项成果。 |
 
-**直接试玩**　[教学周](https://runner-cpu.github.io/Muyun/#tutorial) · [挑战说明](https://runner-cpu.github.io/Muyun/#winter)。链接只打开对应界面，开始新挑战前可以取消。正式存档保存在当前浏览器和站点下，重开仅替换相应模式。
+**直接试玩**　[教学周](https://runner-cpu.github.io/Muyun/#tutorial) · [越冬挑战](https://runner-cpu.github.io/Muyun/#winter) · [每日高原挑战](https://runner-cpu.github.io/Muyun/?mode=daily)。支持 `?mode=winter&seed=20261218` 同种子分享、结局明信片 PNG 导出、高原档案成就与好友 JSON 回放校验，右上角可切换中/英界面。链接只打开对应界面，开始新挑战前可以取消。正式存档保存在当前浏览器和站点下，重开仅替换相应模式。
 
 ## 走完第一周
 

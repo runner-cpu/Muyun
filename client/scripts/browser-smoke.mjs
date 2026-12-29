@@ -61,6 +61,9 @@ try {
   assert.equal(await save(), null);
   assert.equal(await winter(), null);
   assert.equal(await el('#btn-continue, #btn-continue-winter').filter({ visible: true }).count(), 0);
+  assert.equal(await el('#btn-daily').isVisible(), true);
+  assert.equal(await el('#btn-archive').isVisible(), true);
+  assert.equal(await el('#btn-lang').isVisible(), true);
   for (const [width, height] of [[390,844],[667,375],[844,390],[1280,720]]) await title(width, height, 'title');
   console.log('PASS isolated tutorial link, empty slots and four menu sizes');
 
@@ -203,6 +206,7 @@ try {
   await el('.outcome-postcard').waitFor();
   assert.equal(await el('.outcome-bar').count(), 3);
   await el('.outcome-turning-point').waitFor();
+  await el('#result-postcard-png').waitFor();
   await shot('result');
   assert.equal(await el('.asset-changes dd').count(), 3);
   const time = el('.history-trends select');

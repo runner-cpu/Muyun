@@ -153,3 +153,21 @@
 .outcome-turning-point { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 14px; margin-top: 14px; padding: 9px 12px; background: rgb(8 29 19 / 34%); border-left: 3px solid #f1d695; font-size: 12px; }
 .outcome-turning-point span { color: #d9c894; font-size: 11px; }
 .outcome-turning-point strong { color: #f7f0d9; font-weight: 700; font-variant-numeric: tabular-nums; }
+.outcome-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: -12px 0 20px; }
+.archive-unlock-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 16px; padding: 10px 14px; background: var(--field); border-left: 3px solid var(--yellow); font-size: 13px; }
+.archive-unlock-banner strong { color: var(--green); }
+.archive-endings { display: flex; flex-wrap: wrap; gap: 8px; }
+.archive-ending { padding: 5px 10px; border: 1px solid var(--line); background: var(--field); color: var(--muted); font-size: 12px; }
+.archive-ending.unlocked { border-color: var(--green); background: var(--panel-2); color: var(--cream); font-weight: 700; }
+.archive-badges { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+.archive-badge { display: flex; align-items: flex-start; gap: 10px; padding: 12px; background: var(--field); border: 1px solid var(--line); opacity: .7; }
+.archive-badge.unlocked { opacity: 1; border-color: var(--green); }
+.archive-badge-icon { font-size: 20px; line-height: 1; flex: 0 0 auto; }
+.archive-badge strong { display: block; font-size: 13px; margin-bottom: 2px; }
+.archive-badge p { margin: 0; font-size: 11px; color: var(--muted); line-height: 1.5; }
+.archive-badge .status-label { margin-left: auto; flex: 0 0 auto; }
+.replay-import-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0; }
+.replay-textarea { width: 100%; min-height: 92px; padding: 10px; border: 1px solid var(--line); background: var(--field); color: var(--cream); font: 12px/1.5 monospace; resize: vertical; }
+.replay-summary { margin-top: 12px; padding: 12px 14px; background: var(--field); border-left: 3px solid var(--green); }
+.replay-summary strong { display: block; margin-bottom: 4px; }
+.replay-summary p { margin: 4px 0; font-size: 12px; }

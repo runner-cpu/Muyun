@@ -1,4 +1,4 @@
-const VERSION = 'muyun-pwa-20261229';
+const VERSION = 'muyun-pwa-20261229-p3';
 const SHELL = [
   './',
   './index.html',

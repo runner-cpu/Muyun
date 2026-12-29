@@ -36,37 +36,37 @@
         </div>
       </section>
       <section id="title-screen" class="screen hidden" aria-label="牧云主菜单">
-        <header class="title-topbar"><span class="title-wordmark">牧云 <small>MUYUN</small></span><div><button id="btn-guide" class="text-btn">玩法说明</button><button id="btn-title-settings" class="text-btn">设置</button></div></header>
+        <header class="title-topbar"><span class="title-wordmark"><span data-i18n="title.wordmark">牧云</span> <small>MUYUN</small></span><div><button id="btn-archive" class="text-btn" data-i18n="title.archive">档案</button><button id="btn-guide" class="text-btn" data-i18n="title.guide">玩法说明</button><button id="btn-title-settings" class="text-btn" data-i18n="title.settings">设置</button><button id="btn-lang" class="text-btn" data-i18n="title.lang" aria-label="切换语言">EN</button></div></header>
         <div class="title-card">
-          <h1>牧云</h1><p class="title-tagline">山野有时，放牧有度。</p>
-          <p class="title-copy">在高原安顿一座牧场。<br />照料牛羊，养护草地，走过十三周四季。</p>
-          <div class="title-actions"><button id="btn-continue" class="pixel-btn primary" hidden>继续经营</button><button id="btn-new" class="pixel-btn primary">开始新的一局</button></div>
-          <div class="title-actions challenge-actions"><button id="btn-continue-winter" class="pixel-btn" hidden>继续挑战</button><button id="btn-winter" class="pixel-btn">越冬挑战 · 四周</button></div>
-          <button id="btn-tutorial" class="text-btn">教学周 · 饲草练习</button>
+          <h1 data-i18n="title.wordmark">牧云</h1><p class="title-tagline" data-i18n="title.tagline">山野有时，放牧有度。</p>
+          <p class="title-copy" data-i18n="title.copy" data-i18n-html="true">在高原安顿一座牧场。<br />照料牛羊，养护草地，走过十三周四季。</p>
+          <div class="title-actions"><button id="btn-continue" class="pixel-btn primary" hidden>继续经营</button><button id="btn-new" class="pixel-btn primary" data-i18n="title.new">开始新的一局</button></div>
+          <div class="title-actions challenge-actions"><button id="btn-continue-winter" class="pixel-btn" hidden>继续挑战</button><button id="btn-winter" class="pixel-btn" data-i18n="title.winter">越冬挑战 · 四周</button><button id="btn-daily" class="pixel-btn" data-i18n="title.daily">每日挑战</button></div>
+          <button id="btn-tutorial" class="text-btn" data-i18n="title.tutorial">教学周 · 饲草练习</button>
           <p id="save-status" class="save-status"></p>
         </div>
-        <footer class="title-footer"><span>一座牧场，十三周四季。</span><span>键鼠游玩 / 触屏横屏</span></footer>
+        <footer class="title-footer"><span data-i18n="title.footer.left">一座牧场，十三周四季。</span><span data-i18n="title.footer.right">键鼠游玩 / 触屏横屏</span></footer>
       </section>
       <div id="hud" class="hidden">
         <div id="hud-quick-bar" class="hud-quick-bar" aria-label="牧场实时状态">
           <button id="btn-quick-overview" class="quick-week" type="button" aria-label="查看本周概览"><b id="hud-quick-week">第 1 周</b><span id="hud-quick-season">春季</span><small id="hud-quick-weather">晴朗</small></button>
           <div class="quick-metrics" aria-label="关键资源">
-            <span class="quick-metric"><small>现金</small><b>¥<span id="hud-quick-money">12,000</span></b></span>
-            <span class="quick-metric"><small>干草</small><b><span id="hud-quick-hay">2,200</span><em>kg</em></b></span>
-            <span class="quick-metric quick-feed-metric"><small>本周缺草</small><b id="hud-quick-feed">0 kg</b></span>
-            <span class="quick-metric"><small>存栏</small><b><span id="hud-quick-herd">50</span><em>头</em><span id="hud-quick-sick" class="quick-sick-badge hidden" title="有患病牲畜"></span></b></span>
-            <span class="quick-metric"><small>行动</small><b><span id="hud-quick-pips" class="quick-pips" aria-hidden="true"></span><span id="hud-quick-actions">3/3</span></b></span>
+            <span class="quick-metric"><small data-i18n="hud.cash">现金</small><b>¥<span id="hud-quick-money">12,000</span></b></span>
+            <span class="quick-metric"><small data-i18n="hud.hay">干草</small><b><span id="hud-quick-hay">2,200</span><em>kg</em></b></span>
+            <span class="quick-metric quick-feed-metric"><small data-i18n="hud.gap">本周缺草</small><b id="hud-quick-feed">0 kg</b></span>
+            <span class="quick-metric"><small data-i18n="hud.herd">存栏</small><b><span id="hud-quick-herd">50</span><em>头</em><span id="hud-quick-sick" class="quick-sick-badge hidden" title="有患病牲畜"></span></b></span>
+            <span class="quick-metric"><small data-i18n="hud.actions">行动</small><b><span id="hud-quick-pips" class="quick-pips" aria-hidden="true"></span><span id="hud-quick-actions">3/3</span></b></span>
           </div>
           <nav class="quick-nav" aria-label="快速打开经营工具">
-            <button type="button" data-quick-panel="herd" aria-label="打开畜群">畜群</button>
-            <button type="button" data-quick-panel="pasture" aria-label="打开草场">草场</button>
-            <button type="button" data-quick-panel="market" aria-label="打开集市">集市</button>
-            <button type="button" data-quick-panel="tech" aria-label="打开科技">科技</button>
+            <button type="button" data-quick-panel="herd" aria-label="打开畜群" data-i18n="hud.nav.herd">畜群</button>
+            <button type="button" data-quick-panel="pasture" aria-label="打开草场" data-i18n="hud.nav.pasture">草场</button>
+            <button type="button" data-quick-panel="market" aria-label="打开集市" data-i18n="hud.nav.market">集市</button>
+            <button type="button" data-quick-panel="tech" aria-label="打开科技" data-i18n="hud.nav.tech">科技</button>
           </nav>
           <button id="btn-quick-end-week" type="button" class="pixel-btn primary quick-end">结束本周</button>
-          <button id="btn-hud-hide" type="button" class="quick-hide" aria-label="隐藏界面欣赏牧场（H）" title="隐藏界面欣赏牧场（按 H 键切换）">赏景</button>
+          <button id="btn-hud-hide" type="button" class="quick-hide" aria-label="隐藏界面欣赏牧场（H）" title="隐藏界面欣赏牧场（按 H 键切换）" data-i18n="hud.hide">赏景</button>
         </div>
-        <button id="btn-hud-show" type="button" class="hud-show-btn hidden" aria-label="显示牧场界面（H）">显示界面 · H</button>
+        <button id="btn-hud-show" type="button" class="hud-show-btn hidden" aria-label="显示牧场界面（H）" data-i18n="hud.show">显示界面 · H</button>
         <div id="juice-root" aria-live="polite" aria-atomic="true"></div>
         <aside id="tutorial-invitation" class="tutorial-invitation hidden" aria-label="教学周邀请">
           <p>先花 3 分钟学一下？<span>照料 8 头牦牛，练习放牧与补草。</span></p>
@@ -112,7 +112,7 @@
         <div id="joystick" class="joystick" aria-label="移动摇杆"><div id="joystick-knob"></div></div><button id="btn-interact" class="interact-btn">互动</button>
         <details id="hud-help" class="hud-fold hud-help" data-hud-section="help" name="hud-panels">
           <summary><span class="hud-fold-title">帮助</span><span data-fold-state>展开</span><svg class="fold-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary>
-          <div id="controls-hint"><button id="btn-onboarding" class="pixel-btn">重看简易引导</button><button id="btn-ranch-guide" class="text-btn">玩法说明与操作</button><button id="btn-fieldnotes" class="text-btn">高原手记</button><button id="btn-hud-settings" class="text-btn">设置</button><p><kbd>WASD</kbd> / 方向键移动，<kbd>E</kbd> 互动，<kbd>1</kbd>-<kbd>4</kbd> 打开经营面板，<kbd>H</kbd> 隐藏或显示界面。</p><p>点击任意栏标题展开或收起，一次只展开一栏。</p></div>
+          <div id="controls-hint"><button id="btn-onboarding" class="pixel-btn">重看简易引导</button><button id="btn-ranch-guide" class="text-btn">玩法说明与操作</button><button id="btn-fieldnotes" class="text-btn">高原手记</button><button id="btn-hud-archive" class="text-btn" data-i18n="hud.archive">高原档案与回放</button><button id="btn-hud-settings" class="text-btn" data-i18n="title.settings">设置</button><p><kbd>WASD</kbd> / 方向键移动，<kbd>E</kbd> 互动，<kbd>1</kbd>-<kbd>4</kbd> 打开经营面板，<kbd>H</kbd> 隐藏或显示界面。</p><p>点击任意栏标题展开或收起，一次只展开一栏。</p></div>
         </details>
       </div>
       <div id="dialogue" class="hidden"><div class="dialogue-card"><div id="dialogue-speaker">牧民</div><p id="dialogue-text"></p><div id="dialogue-choices"></div><div class="dialogue-next">点击或按 E 继续</div></div></div>

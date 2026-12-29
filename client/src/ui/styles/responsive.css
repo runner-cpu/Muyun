@@ -77,7 +77,7 @@
   .title-copy { display: none; }
   .title-topbar { top: 8px; }
   #btn-tutorial { margin-top: 2px; font-size: 13px; }
-  .title-actions .pixel-btn { padding: 7px 14px; }
+  .title-actions .pixel-btn { min-width: 118px; padding: 7px 12px; font-size: 12px; }
   .challenge-actions { margin-top: 8px; }
 }
 @media (orientation: portrait) and (max-width: 900px) {
@@ -95,8 +95,9 @@
 }
 
 @media (max-width: 480px) {
-  .title-topbar { left: 6vw; right: 6vw; }
-  .title-topbar > div { gap: 2px; padding: 0; }
+  .title-topbar { left: 4vw; right: 4vw; }
+  .title-topbar > div { gap: 2px; padding: 0 4px; }
+  .title-topbar .text-btn { padding-inline: 6px; font-size: 12px; }
   .title-wordmark small { display: none; }
   .title-copy { font-size: 14px; }
   .title-footer { display: none; }

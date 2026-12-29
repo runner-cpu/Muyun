@@ -8,6 +8,7 @@ import { openGuidePanel } from './panels/guide';
 import { openFieldNotes } from './panels/fieldnotes';
 import { closeHudSection } from './HudLayout';
 import { openOnboarding } from './onboarding';
+import { openArchivePanel } from './panels/archive';
 
 import type { RanchPanelId } from './UIManager';
 
@@ -38,6 +39,7 @@ export function bindRanchNavigation(): () => void {
   document.getElementById('btn-ranch-guide')?.addEventListener('click', () => help(() => openGuidePanel(true)), options);
   document.getElementById('btn-fieldnotes')?.addEventListener('click', () => help(() => openFieldNotes(ui)), options);
   document.getElementById('btn-onboarding')?.addEventListener('click', () => help(openOnboarding), options);
+  document.getElementById('btn-hud-archive')?.addEventListener('click', () => help(() => openArchivePanel((scenario, seed) => ui.onLaunchSeed?.(scenario, seed))), options);
   document.getElementById('btn-hud-settings')?.addEventListener('click', () => help(() => ui.openSettings()), options);
   window.addEventListener('keydown', (event) => {
     if (ui.isBlocking() || event.defaultPrevented || event.isComposing || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;

@@ -41,6 +41,27 @@ export function salePreview(state: RunState, id: string) {
   };
 }
 
+export function batchSalePreview(state: RunState, ids: string[]) {
+  const wanted = new Set(ids);
+  const animals = state.animals.filter(item => item.alive && wanted.has(item.id));
+  if (!animals.length) return null;
+  const soldUnits = animals.reduce((sum, item) => sum + sheepUnitEquivalent(item), 0);
+  const remainingUnits = captureMetrics(state).sheepUnits - soldUnits;
+  const minimum = state.tracking ? state.tracking.baseline.sheepUnits / 2 : null;
+  const price = animals.reduce((sum, item) => sum + animalPrice(item, state.season), 0);
+  const pregnantCount = animals.filter(item => item.pregnant).length;
+  return {
+    ids: animals.map(item => item.id),
+    tags: animals.map(item => item.tag),
+    count: animals.length,
+    pregnantCount,
+    price,
+    remainingUnits,
+    minimum,
+    belowTarget: minimum !== null && remainingUnits < minimum,
+  };
+}
+
 type MarketSort = 'price' | 'bcs' | 'weight';
 
 export function openMarketPanel(initialHayKg?: number): void {
@@ -48,6 +69,7 @@ export function openMarketPanel(initialHayKg?: number): void {
   let sort: MarketSort = 'price';
   let page = 0;
   let hireArmed = false;
+  const selectedIds = new Set<string>();
   const initialBudget = feedBudget(gameState.run);
   const suggested = initialHayKg && initialHayKg > 0
     ? Math.round(initialHayKg)
@@ -73,10 +95,15 @@ export function openMarketPanel(initialHayKg?: number): void {
           : animalPrice(b, state.season) - animalPrice(a, state.season));
     const list = animalPage(herd, filter, page);
     page = list.page;
+    const aliveIds = new Set(herd.map(a => a.id));
+    for (const id of Array.from(selectedIds)) if (!aliveIds.has(id)) selectedIds.delete(id);
+    const batch = selectedIds.size ? batchSalePreview(state, Array.from(selectedIds)) : null;
     const rows = list.items.map((animal) => {
       const price = animalPrice(animal, state.season);
+      const checked = selectedIds.has(animal.id);
       return `<tr>
-        <td>${escapeHtml(animal.tag)}</td><td>${animal.species === 'yak' ? '牦牛' : '藏羊'} · ${animal.sex === 'male' ? '公' : animal.pregnant ? '妊娠' : '母'}</td>
+        <td><label class="batch-check-label"><input type="checkbox" data-batch-sell="${escapeHtml(animal.id)}" ${checked ? 'checked' : ''} aria-label="勾选批量出售 ${escapeHtml(animal.tag)}" /><span>${escapeHtml(animal.tag)}</span></label></td>
+        <td>${animal.species === 'yak' ? '牦牛' : '藏羊'} · ${animal.sex === 'male' ? '公' : animal.pregnant ? '妊娠' : '母'}</td>
         <td>${Math.round(animal.weightKg)} kg</td><td>${animal.bcs.toFixed(1)}</td><td>${yuan(price)}</td>
         <td>${actionControl(state, { kind: 'sell', animalIds: [animal.id] }, '出售', `data-sell="${escapeHtml(animal.id)}" aria-label="出售 ${escapeHtml(animal.tag)}"`, `1 行动点，收入 ${yuan(price)}`)}</td>
       </tr>`;
@@ -114,7 +141,8 @@ export function openMarketPanel(initialHayKg?: number): void {
         <div class="reserve-market-link"><p class="modal-note">雇工与设备会持续扣费；出售会降低需草，也会减少距保留存栏下限的余量。</p><button type="button" class="pixel-btn tiny" id="market-reserves">先看三周储备账</button></div>
       </section>
       <section class="panel-section"><div class="market-sell-head"><h3>出售牲畜</h3><label class="market-sort"><span>排序</span><select id="market-sort"><option value="price" ${sort === 'price' ? 'selected' : ''}>估价从高到低</option><option value="bcs" ${sort === 'bcs' ? 'selected' : ''}>体况从低到高</option><option value="weight" ${sort === 'weight' ? 'selected' : ''}>体重从重到轻</option></select></label></div>
-        <p class="modal-note">选择一头查看交易明细，确认后离栏，每头消耗 1 行动点。</p>
+        <p class="modal-note">单点出售或勾选多头批量减载，确认后离栏，每次成交消耗 1 行动点。</p>
+        ${batch ? `<div class="market-batch-bar"><span>已选 <strong>${batch.count}</strong> 头 · 预计收入 <strong>${yuan(batch.price)}</strong></span><div><button type="button" class="pixel-btn tiny" id="batch-clear">清空勾选</button><button type="button" class="pixel-btn primary tiny" id="batch-sell-btn" ${state.actionsLeft <= 0 || state.ended ? 'disabled' : ''}>批量出售 ${batch.count} 头</button></div></div>` : ''}
         ${animalFilters(herd, filter, list)}
         ${list.items.length ? `<div class="table-wrap" role="region" aria-label="牲畜报价，可横向滚动" tabindex="0"><table class="data-table" aria-label="可出售的牲畜">
           <thead><tr><th scope="col">耳标</th><th scope="col">种类与性别</th><th scope="col">体重</th><th scope="col">体况</th><th scope="col">估价</th><th scope="col">操作</th></tr></thead>
@@ -123,6 +151,17 @@ export function openMarketPanel(initialHayKg?: number): void {
       </section>`;
 
     bindAnimalList(root, filter, (nextFilter, nextPage) => { filter = nextFilter; page = nextPage; render(); });
+    root.querySelectorAll<HTMLInputElement>('[data-batch-sell]').forEach((input) => {
+      input.addEventListener('change', () => {
+        const id = input.dataset.batchSell!;
+        if (input.checked) selectedIds.add(id);
+        else selectedIds.delete(id);
+        render();
+        root.querySelector<HTMLInputElement>(`[data-batch-sell="${id}"]`)?.focus({ preventScroll: true });
+      });
+    });
+    root.querySelector('#batch-clear')?.addEventListener('click', () => { selectedIds.clear(); render(); });
+    root.querySelector('#batch-sell-btn')?.addEventListener('click', () => confirmBatchSale(Array.from(selectedIds)));
     root.querySelectorAll<HTMLButtonElement>('[data-sell]').forEach((button) => {
       button.addEventListener('click', () => confirmSale(button.dataset.sell!));
     });
@@ -199,6 +238,28 @@ export function openMarketPanel(initialHayKg?: number): void {
       if (actFromPanel({ kind: 'sell', animalIds: [id] }, ui, render)) {
         root.querySelector<HTMLButtonElement>('[data-animal-filter][aria-pressed="true"]')?.focus();
       }
+    });
+  }
+  function confirmBatchSale(ids: string[]): void {
+    const state = gameState.run;
+    const sale = batchSalePreview(state, ids);
+    if (!sale) { render(); return; }
+    root.innerHTML = `<section class="market-sale">
+      <h3 tabindex="-1">批量出售 ${sale.count} 头牲畜？</h3>
+      <p>耳标：${escapeHtml(sale.tags.slice(0, 8).join('、'))}${sale.tags.length > 8 ? ` 等 ${sale.tags.length} 头` : ''}</p>
+      <p>合计收入 <strong>${yuan(sale.price)}</strong>，消耗 1 行动点。成交后现金为 ${yuan(state.money + sale.price)}。</p>
+      <p class="${sale.belowTarget ? 'danger-text' : ''}">出售后剩余 ${sale.remainingUnits} 羊单位。${sale.minimum === null ? '缺少起点记录。' : `最高成果需保留至少 ${sale.minimum} 羊单位。${sale.belowTarget ? '出售后将低于这个目标。' : ''}`}</p>
+      ${sale.pregnantCount ? `<p class="danger-text">其中包含 ${sale.pregnantCount} 头妊娠母畜，离栏后无法在本场产仔。</p>` : ''}
+      <p class="modal-note">确认后立即离栏并自动保存，无法撤销。</p>
+      <div class="modal-actions"><button type="button" id="sale-cancel" class="pixel-btn">取消</button>
+        <button type="button" id="sale-confirm" class="pixel-btn primary">确认批量出售</button></div>
+    </section>`;
+    root.querySelector<HTMLElement>('h3')?.focus();
+    root.querySelector('#sale-cancel')?.addEventListener('click', () => render());
+    root.querySelector('#sale-confirm')?.addEventListener('click', () => {
+      if (state !== gameState.run) { render(); ui.toast('牧场状态已变化，请重新核对报价。', 'bad'); return; }
+      selectedIds.clear();
+      actFromPanel({ kind: 'sell', animalIds: sale.ids }, ui, render);
     });
   }
   mount();
